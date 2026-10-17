@@ -60,7 +60,7 @@ The profile is adapted from RMUX's v0.10.0 human-friendly example and selected c
 
 The config clears stale `TERMINFO`, `TERMINFO_DIRS`, and `TERMCAP` inherited by a long-lived daemon, then sets `COLORTERM=truecolor` and `FORCE_COLOR=3`. It does not clear RMUX's own `TERM_PROGRAM` identity.
 
-`install.sh` verifies the official `rmux-apollo-theme` release, applies the fork's Catppuccin adapter inside the bundle, and links its theme-only config under `~/.config/rmux-apollo-theme/`. The local RMUX file sources it for status, window, pane, message, and copy-mode styles. The bar keeps the bufferline-style slope separators, a highlighted active tab, and inactive tabs on the bar background. All colors come from the fork's `scripts/theme/catppuccin-mocha-rmux.conf` adapter; the active config adds no fixed active-tab colors. No plugin manager or shell bootstrap is added.
+`install.sh` verifies the official `rmux-apollo-theme` release and links its theme-only config under `~/.config/rmux-apollo-theme/`. The local RMUX file sources it for status, window, pane, message, and copy-mode styles. The bar matches the local bufferline.nvim setup: slope separators, a dark-blue active tab with bold white text, and inactive tabs on the bar background. Only the active-tab colors are a fixed bufferline-specific override; all other colors come from Apollo. No plugin manager or shell bootstrap is added.
 
 The bottom bar shows a red, slanted session label and slanted, numbered window tabs on the left, with a plain `HH:MM` clock on the right. A one-cell gap separates the label and tabs. Session names are capped at 19 display cells so both sloped ends fit within the 24-cell label budget. Activity and bell colors remain visible. `PREFIX` appears while the prefix is active; `ZOOM` marks a zoomed window. Sloped ends use the same Powerline glyphs as bufferline's `slope` style (`U+E0BA` and `U+E0BC`), so the terminal font or its fallback must support them. The bar has no full date or decorative clock icon.
 
@@ -165,7 +165,7 @@ Use normal `claude` or the repository's `cc` helper for an ordinary Claude Code 
 
 ```sh
 rmux claude --permission-mode bypassPermissions \
-  --model 'claude-sonnet-5[1m]' --effort max
+  --model 'claude-opus-5-5[1m]' --effort high
 ```
 
 `rmux claude` enables Claude Code's tmux teammate mode and prepends a private, process-scoped `tmux` shim so Claude's teammate commands target RMUX. It does not replace the global `tmux` executable. This repository deliberately does not run `rmux setup tmux-shim`.
@@ -191,7 +191,7 @@ On macOS and Linux, native tmux replaces RMUX. `rr`, `rl`, `rd`, `rh`, and `rs` 
 
 The shared `exit`/`logout`/empty-prompt Ctrl+D dispatcher checks `RMUX` before `TMUX`. This avoids sending RMUX's compatible environment to a native tmux server. Neither engine auto-attaches. Installation does not reload or stop either live server, and never runs `rs` or `ts` automatically.
 
-`~/.tmux.conf` is managed again from `config/tmux/tmux.conf`. The old root-managed link migrates; user files and foreign links get collision-safe backups, and all earlier tmux backups stay. No TPM or plugin bootstrap is added. Existing `~/.tmux/plugins/` and resurrect snapshots stay untouched. This fork preserves the old tmux profile for explicit use under `config/legacy/tmux/` and keeps its WezTerm compatibility config under `config/legacy/wezterm/`; see [Repository operations](Repository-Operations).
+`~/.tmux.conf` is managed again from `config/tmux/tmux.conf`. The old root-managed link migrates; user files and foreign links get collision-safe backups, and all earlier tmux backups stay. No TPM or plugin bootstrap is added. Existing `~/.tmux/plugins/` and resurrect snapshots stay untouched. The old tmux profile and retired WezTerm config remain in v2.4.0 Git history; see [Repository operations](Repository-Operations).
 
 The native alternative does not fix RMUX's open [prompt issue #60](https://github.com/D0n9X1n/dot-config/issues/60). SonicTerm remains the managed outer terminal.
 

@@ -52,8 +52,6 @@ type<TAB>source<TAB>home destination
 | `config/git/ignore` | `~/.config/git/ignore` |
 | `config/rmux/rmux.conf` | `~/.rmux.conf` |
 | `config/tmux/tmux.conf` | `~/.tmux.conf` |
-| `config/legacy/tmux/tmux.conf` | `~/.config/dot-configs-legacy/tmux.conf`（可选旧配置） |
-| `config/legacy/wezterm/wezterm.lua` | `~/.wezterm.lua`（fork 兼容） |
 | `config/sonicterm/**.toml` | `~/.sonicterm/` 下的对应文件 |
 | `config/zsh/**` | `~/.oh-my-zsh/custom/` 下的对应文件 |
 | `config/zsh/zz-tmux.zsh` | `~/.oh-my-zsh/custom/zz-tmux.zsh` |
@@ -65,9 +63,6 @@ type<TAB>source<TAB>home destination
 | `scripts/copilot/cleanup-legacy.sh` | `~/.copilot/cleanup-legacy.sh` |
 | `scripts/rmux/rmux-store` | `~/.local/bin/rmux-store` |
 | `scripts/rmux/store.py` | `~/.local/lib/rmux-store/store.py` |
-| `scripts/claude/session-cleanup.sh` | `~/.claude/session-cleanup.sh` |
-| `scripts/claude/playwright-mcp.sh` | `~/.claude/playwright-mcp.sh` |
-| `scripts/claude/playwright-mcp-proxy.js` | `~/.claude/playwright-mcp-proxy.js` |
 | `scripts/tmux/tmux-store` | `~/.local/bin/tmux-store` |
 | `scripts/tmux/store.py` | `~/.local/lib/tmux-store/store.py` |
 | `scripts/mux/workspace.py` | `~/.local/lib/mux/workspace.py` |
@@ -76,7 +71,7 @@ type<TAB>source<TAB>home destination
 
 ## 外部主题文件
 
-上游 Apollo releases 仍由 `scripts/apollo-releases.tsv` 以 checksum 固定。本 fork 在 `scripts/theme/` 保存 Catppuccin palette 和 adapter 输入；`scripts/catppuccin-theme.sh` 在 `install.sh` 构建同一个已验证本机 set 时应用它们，再把 SonicTerm、RMUX、原生 tmux、eza 和 Claude 链接到该 set。
+Apollo 主题文件不保存在 Git 中，也不作为 manifest source。`scripts/apollo-releases.tsv` 固定精确的上游 tag 和 SHA-256。`install.sh` 验证这些文件，在 `~/.local/share/dot-configs/apollo/` 下构建完整本机 set，再把 SonicTerm、RMUX、原生 tmux、eza 和 Claude 的生效主题路径链接到该 set。
 
 状态栏、shell prompt 和 Claude 主题的生成文件，是从已验证规范 palette 派生的本机运行状态。下载失败或 checksum 不匹配时，不会替换当前 set。请看 [Apollo 主题](Apollo-Theme-zh-CN)。
 
@@ -167,11 +162,20 @@ Claude 的 local scope 条目位于 `~/.claude.json` 的 `projects[].mcpServers`
 
 ## 已停用链接
 
-原生 tmux 通过 `config/tmux/tmux.conf` 和 `~/.tmux.conf` 重新启用，但不恢复旧 TPM 设置。已有 plugins、resurrect 文件和 tmux 备份保持不动。Fork 的旧配置保留在 `config/legacy/tmux/`，链接到 `~/.config/dot-configs-legacy/tmux.conf`，仅供显式使用。请看 [Tmux](Tmux-zh-CN)。
+WezTerm 仍然停用。只有当 `~/.wezterm.lua` 和停用的 SonicTerm `wezterm.toml` 仍指向本仓库过去的精确受管路径时，安装器才会删除它们。用户自己的文件和链接会保留。手动安装的编辑器主题永远不会删除。
 
-本 fork 在 `config/legacy/wezterm/` 保留 WezTerm 兼容配置，并链接到 `~/.wezterm.lua`。SonicTerm 与原生 tmux 是 macOS 的主要终端栈。安装器只会在停用的 SonicTerm `wezterm.toml` 链接仍指向本仓库过去的精确源文件时删除它；用户自己的文件和其他来源的链接会保留。
+原生 tmux 通过 `config/tmux/tmux.conf` 和 `~/.tmux.conf` 重新启用，但不恢复旧 TPM 设置。已有 plugins、resurrect 文件和 tmux 备份保持不动。请看 [Tmux](Tmux-zh-CN)。
 
-重复的 `~/.copilot/AGENTS.md` 链接也只在指向本仓库当前或过去的受管源文件时删除。用户文件和其他链接会保留。以后添加受管文件时，仍须遵循当前清单规则。
+重复的 `~/.copilot/AGENTS.md` 链接也只在指向本仓库当前或过去的受管源文件时删除。用户文件和其他链接会保留。
+
+旧 tmux 配置和已停用的 WezTerm 配置保留在 Git 历史中。查看 v2.4.0 的副本：
+
+```sh
+git show v2.4.0:archive/tmux/.tmux.conf
+git show v2.4.0:archive/wezterm/wezterm.lua
+```
+
+这些副本仅供参考，不是生效配置。以后添加受管文件时，仍须遵循当前清单规则。
 
 ## 应用与检查
 
@@ -185,11 +189,11 @@ scripts/check.sh all
 然后检查主要链接：
 
 ```sh
-ls -l ~/.rmux.conf ~/.tmux.conf ~/.wezterm.lua ~/.claude/settings.json \
-  ~/.copilot/settings.json ~/.copilot-relay/config.yaml ~/.sonicterm/sonicterm.toml
+ls -l ~/.rmux.conf ~/.tmux.conf ~/.claude/settings.json ~/.copilot/settings.json \
+  ~/.copilot-relay/config.yaml ~/.sonicterm/sonicterm.toml
 ls -l ~/.oh-my-zsh/custom/zz-tmux.zsh ~/.local/bin/tmux-store \
   ~/.local/lib/tmux-store/store.py ~/.local/lib/mux/workspace.py \
-  ~/.config/tmux-apollo-theme/apollo.tmux ~/.config/dot-configs-legacy/tmux.conf
+  ~/.config/tmux-apollo-theme/apollo.tmux
 ```
 
 安装不会重载或停止运行中的 tmux 或 RMUX 服务器。新服务器会读取已安装配置。应用到已有服务器必须显式操作，请看 [Tmux](Tmux-zh-CN)。永远不要自动运行 `ts` 或 `rs`。

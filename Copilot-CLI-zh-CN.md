@@ -11,7 +11,7 @@ Copilot CLI 文件在 `config/copilot/`。它们安装到 `~/.copilot/`。
 ```text
 model:       gpt-6-astra
 context:     long_context
-effort:      max
+effort:      high
 permissions: allow-all
 theme:       default（终端 Base-16）
 keep alive:  busy
@@ -65,7 +65,7 @@ gg my-project    # 带标题、不限制工具、路径和 URL 的 Copilot sessi
 
 受管 `copilot` alias 会调用 helper，自动添加 `--yolo`，并原样转发你的参数。`gg` 也会传入 `--yolo`。它等同于 `--allow-all`，也就是 `--allow-all-tools --allow-all-paths --allow-all-urls`：工具、路径和 URL 都不会请求允许。不需要手动输入默认 flags。明确的拒绝规则和组织策略仍然有效。
 
-`settings.json` 也设置了 `defaultPermissionMode: "allow-all"`，用于不经过 alias 启动的新交互会话。Alias 还覆盖恢复会话和 `-p` 调用。这只改变权限，不会启用 autopilot。GPT-6 Astra、长 context 和 max effort 为默认值；`gg` 也会在启动时固定这些设置。`max` 是与 [Claude Code](Claude-Code-zh-CN) 一致的默认推理强度，不是模型名称。单次覆盖请用 `copilot --effort <level>`；`gg` 的参数是标题，不是 CLI flags。
+`settings.json` 也设置了 `defaultPermissionMode: "allow-all"`，用于不经过 alias 启动的新交互会话。Alias 还覆盖恢复会话和 `-p` 调用。这只改变权限，不会启用 autopilot。GPT-6 Astra、长 context 和 high effort 为默认值；`gg` 也会在启动时固定这些设置。这些默认值与 [Claude Code](Claude-Code-zh-CN) 独立；后者以 Opus 5.5 和 `high` 启动。单次覆盖请用 `copilot --effort <level>`；`gg` 的参数是标题，不是 CLI flags。
 
 安装后打开新 shell，或在当前 shell 中重新加载两个启动器：
 
@@ -76,7 +76,7 @@ source ~/.oh-my-zsh/custom/gg.zsh
 
 请移除 `~/.zshrc` 中在 oh-my-zsh 加载后设置的 `alias copilot=...`，否则它会覆盖受管 alias。尤其是旧的仅允许工具和路径的 alias，它缺少 URL 权限，还会绕过终端 wrapper 和更新清理。安装器不会编辑 `~/.zshrc`。
 
-`gg` 会向 SonicTerm 发送 OSC 标题。它先检查 RMUX 并运行 `rmux rename-window`；在原生 tmux 中通过 `tmux-store` 重命名当前 socket 的当前窗口。不使用全局 tmux shim 或 WezTerm CLI。
+`gg` 会向 SonicTerm 发送 OSC 标题。它在 RMUX 中也会运行 `rmux rename-window`。它不会调用 tmux 或 WezTerm CLI。
 
 ## 状态栏
 
@@ -89,6 +89,8 @@ Copilot 状态栏与 Claude 共享五行布局和本机生成的 Apollo 颜色�
 5. repo、branch、diff、stash、worktree
 
 它用一次 `jq` 读取 session JSON。两个 provider 状态脚本读取同一个本机生成 Apollo 颜色 include；文件缺失时会回退为可读的无色输出。Git 数据按工作目录缓存五秒。GitHub auth 数据缓存五分钟。
+
+Skills 和 Agents 统计 user 和 project 文件，也统计每个已启用 plugin 的 skills 和 agents。脚本从 `~/.copilot/config.json` 读取 `installedPlugins[]`（`cache_path`、`enabled`），跳过其中的 `//` 注释行，并统计其中的 `skills/*/SKILL.md` 和 `agents/*.md`。plugin 数量会缓存到该文件变化为止。
 
 Copilot 从该共享 include 中多用一个颜色角色。Model、Effort、Path 和 Branch 的值使用亮前景角色，让会话身份从普通值中突出。它们的标签保留强调色：Model 为黄色，Path 为青色，Run 为紫色。普通分隔符和 context 容量后缀改用暗前景角色，而不是纯 dim 属性。实时 subagent 行及其分隔线保持不变。Claude 状态栏不使用亮前景角色，所以共享生成器不会改变它。
 
@@ -140,6 +142,16 @@ wakatime/copilot-cli-wakatime
 它使用 `~/.wakatime.cfg` 中的 API key。Plugin 会管理自己的 WakaTime CLI。
 
 安装器发现旧 WakaTime MCP、旧 Homebrew `wakatime-cli` 或旧第三方 npm plugin 时，会删除它们。
+
+## Feature-Crew
+
+`install.sh` 添加 Feature-Crew marketplace，并安装或更新它的 plugin：
+
+```text
+feature-crew@feature-crew  (marketplace D0n9X1n/feature-crew)
+```
+
+`config/copilot/settings.json` 在 `extraKnownMarketplaces` 中声明这个 marketplace，因此之后的运行会更新它，而不是重新添加；重新添加会把设置链接替换成普通文件。Claude Code 也执行同一步骤。技能保留 `/fc-*` 名称；代理注册为 `feature-crew:fc-*`。
 
 ## 检查
 

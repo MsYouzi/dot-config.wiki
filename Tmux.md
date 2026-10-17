@@ -2,7 +2,7 @@
 
 English | [简体中文](Tmux-zh-CN)
 
-Native tmux is the multiplexer on macOS and Linux. [RMUX](RMUX) is for Windows only. Both use the same Catppuccin colors through the Apollo bundle and bottom-tab style, with separate servers, sessions, and recovery state. The managed profile targets tmux 3.7c. `install.sh` installs Homebrew tmux and links `config/tmux/tmux.conf` to `~/.tmux.conf`.
+Native tmux is the multiplexer on macOS and Linux. [RMUX](RMUX) is for Windows only. Both use the same Apollo colors and bottom-tab style, with separate servers, sessions, and recovery state. The managed profile targets tmux 3.7c and 3.8. `install.sh` installs Homebrew tmux and links `config/tmux/tmux.conf` to `~/.tmux.conf`.
 
 ## Start and reconnect
 
@@ -36,8 +36,8 @@ Use `td NAME` only when you intend to stop a session. PID 1 parentage does not p
 The profile keeps RMUX's user-visible design:
 
 - C-q prefix, one bottom status row, mouse support, and Vi copy mode.
-- Catppuccin status, border, message, and copy-mode colors applied to the pinned official tmux theme by `scripts/catppuccin-theme.sh`.
-- The same sloped session/window labels, spacing, numbered app icons, highlighted active tab, and inactive tabs on the bar background. Colors come from the shared `scripts/theme/catppuccin-mocha-rmux.conf` adapter, not the active config.
+- Apollo status, border, message, and copy-mode colors from the pinned official tmux theme.
+- The same sloped session/window labels, spacing, numbered app icons, dark-blue active tab with bold white text, and inactive tabs on the bar background.
 - One space between each app icon and title. Icons follow Claude, Copilot, Vim/Neovim, or the fallback terminal command, not a custom title.
 - `PREFIX`, `ZOOM`, activity and bell states, plus a plain `HH:MM` clock.
 - Splits and new windows inherit the current pane's directory.
@@ -49,6 +49,8 @@ The installer links the verified theme to `~/.config/tmux-apollo-theme/apollo.tm
 ## Rename and prompt input
 
 Use `prefix + n` or `prefix + ,`. The rename prompt starts in Vi insert mode. Ctrl+W deletes the previous word and Ctrl+U clears the entry. Ctrl+G cancels in insert mode. Escape enters Vi command mode; use `q` or Ctrl+C there to cancel.
+
+The typed title is kept exactly as entered, including quotes, `;`, `#`, and `%`, on tmux 3.7c and 3.8. tmux 3.8 holds Escape for 500ms until the terminal answers its synchronized-output query. If `q` right after Escape is read as Alt+Q, the terminal did not answer; wait briefly or use Ctrl+C.
 
 Prompt backgrounds fill the row with the current Apollo message color, so the tab title and clock do not show through while editing.
 
@@ -84,6 +86,10 @@ Unsupported grouped/linked, dead/zoomed, or unstable layouts are refused before 
 Private state is stored under `~/.local/state/tmux-store/`, separately for each socket. Do not commit it. There is no periodic save, LaunchAgent, or automatic reboot restore.
 
 Unlike RMUX's retained executable pair, native tmux uses a compatible installed Homebrew executable and its libraries. Missing or incompatible clients/dependencies fail safely. This does not guarantee reconnecting after arbitrary Homebrew dependency cleanup; no copied binary, dylib relocation, or global library-path override is installed.
+
+Homebrew cleanup can delete the old tmux while its server still runs. The helpers then adopt that server through the installed tmux, with no restart. They adopt it only when its PID, process start time, owner, socket, and version match the saved record. A replaced executable, another server, or a protocol error is still refused; nothing is started or stopped. Each decision is added to `recovery.log` in the private state folder, and an adoption prints one notice. Run `ts` later to move the sessions onto the new tmux.
+
+tmux 3.8 reports window layouts as JSON. The helpers convert them to the older layout string that `select-layout` still accepts, so `ts` saves and restores layouts on 3.7c and 3.8.
 
 ## Apply and verify
 

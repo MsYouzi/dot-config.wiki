@@ -2,7 +2,7 @@
 
 [English](Tmux) | 简体中文
 
-原生 tmux 是 macOS 和 Linux 上的复用器。[RMUX](RMUX-zh-CN) 只用于 Windows。两者通过 Apollo bundle 使用相同的 Catppuccin 配色和底部标签样式，服务器、会话和恢复状态各自独立。受管配置面向 tmux 3.7c。`install.sh` 安装 Homebrew tmux，并把 `config/tmux/tmux.conf` 链接到 `~/.tmux.conf`。
+原生 tmux 是 macOS 和 Linux 上的复用器。[RMUX](RMUX-zh-CN) 只用于 Windows。两者使用相同的 Apollo 配色和底部标签样式，服务器、会话和恢复状态各自独立。受管配置面向 tmux 3.7c 和 3.8。`install.sh` 安装 Homebrew tmux，并把 `config/tmux/tmux.conf` 链接到 `~/.tmux.conf`。
 
 ## 启动与重连
 
@@ -36,8 +36,8 @@ ts            # 确认、保存、重启并恢复当前服务器的工作区
 配置保留 RMUX 的可见设计：
 
 - C-q prefix、底部单行状态栏、鼠标支持和 Vi 复制模式。
-- `scripts/catppuccin-theme.sh` 在固定官方 tmux 主题上应用 Catppuccin 状态栏、边框、消息和复制模式配色。
-- 相同的斜边会话/窗口标签、间距、带编号的应用图标、高亮活动标签，以及状态栏底色的非活动标签。颜色来自共享的 `scripts/theme/catppuccin-mocha-rmux.conf` adapter，不嵌入生效配置。
+- 固定官方 tmux Apollo 主题提供状态栏、边框、消息和复制模式配色。
+- 相同的斜边会话/窗口标签、间距、带编号的应用图标、深蓝底加粗白字的活动标签，以及状态栏底色的非活动标签。
 - 图标与标题之间一个空格。图标跟随 Claude、Copilot、Vim/Neovim 或后备终端命令，不依赖自定义标题。
 - `PREFIX`、`ZOOM`、活动/响铃状态和普通 `HH:MM` 时钟。
 - 新窗格和窗口继承当前窗格的工作目录。
@@ -49,6 +49,8 @@ ts            # 确认、保存、重启并恢复当前服务器的工作区
 ## 重命名与提示框输入
 
 使用 `prefix + n` 或 `prefix + ,`。提示框以 Vi 插入模式打开。Ctrl+W 删除前一个词，Ctrl+U 清空输入，Ctrl+G 在插入模式中取消。Escape 切换到 Vi 命令模式；在该模式用 `q` 或 Ctrl+C 取消。
+
+在 tmux 3.7c 和 3.8 上，输入的标题会原样保留，包括引号、`;`、`#` 和 `%`。tmux 3.8 在终端回复同步输出查询前，会把 Escape 保留 500 毫秒。如果 Escape 后立刻按的 `q` 被当作 Alt+Q，说明终端没有回复；稍等片刻或改用 Ctrl+C。
 
 提示框用当前 Apollo 消息背景色填满整行，避免编辑时透出标签标题和时钟。
 
@@ -84,6 +86,10 @@ ts
 私有状态按 socket 分别保存在 `~/.local/state/tmux-store/` 下，不得提交。没有定时保存、LaunchAgent 或系统启动后的自动恢复。
 
 与 RMUX 保留配套二进制不同，原生 tmux 使用兼容的已安装 Homebrew 可执行文件及其依赖。客户端或依赖缺失/不兼容时安全失败，不保证任意 Homebrew 依赖清理后仍可重连。不会复制单个二进制、重定位动态库或设置全局库路径覆盖。
+
+Homebrew 清理可能删除旧 tmux，而它的服务器仍在运行。此时助手通过已安装的 tmux 接管该服务器，不重启。只有当它的 PID、进程启动时间、所有者、socket 和版本都与保存的记录一致时才会接管。被替换的可执行文件、其他服务器或协议错误仍会被拒绝，不启动也不停止任何东西。每次决定都会追加到私有状态目录的 `recovery.log`，接管时打印一条提示。之后运行 `ts` 把会话迁到新 tmux。
+
+tmux 3.8 以 JSON 报告窗口布局。助手把它转换成 `select-layout` 仍接受的旧布局字符串，所以 `ts` 在 3.7c 和 3.8 上都能保存并恢复布局。
 
 ## 应用与验证
 

@@ -11,16 +11,15 @@ Copilot 使用内置 GitHub 集成；Claude 使用已认证的 `gh`。不需要�
 在 macOS 上，安装器可以添加：
 
 - Homebrew
-- 原生 tmux（保留供 Windows 使用的 RMUX 配置）
-- 用于 fork 旧版兼容配置的 WezTerm
+- 原生 tmux 和 RMUX
 - Homebrew cask 中的 Claude Code
 - npm 中的 Copilot CLI 和 copilot-relay
 - oh-my-zsh
 - `eza`、`jq`、`neovim` 和 autojump 等 shell 工具
 - Recursive 和 Nerd 字体
 - MOSconfig release 中的 RecMono Baker 与 St.Helens 字体
-- 通过 checksum 固定的 Apollo release 输入，以及用于 SonicTerm、RMUX、原生 tmux 和 eza 的 fork Catppuccin adapters
-- Claude、两个状态栏和 shell prompt 的本机 Catppuccin adapters
+- SonicTerm、RMUX、原生 tmux 和 eza 的固定 Apollo theme releases
+- Claude、两个状态栏和 shell prompt 的本机 Apollo adapters
 
 Claude Code 需要 v2.1.217 或更高版本。`theme.yml` 需要 eza v0.23.5 或更高版本。
 
@@ -36,7 +35,7 @@ SKIP_OH_MY_ZSH=1 ./install.sh
 
 ## Apollo release bundle
 
-`scripts/apollo-releases.tsv` 固定精确的上游 tag 和 SHA-256。Fork 随后应用 `scripts/theme/` 中受版本控制的 Catppuccin 输入。安装器会复用已验证本机 blobs，在一个由 release lock、adapter code 和 fork 主题输入共同派生的 bundle hash 下构建全部文件，并且只在完整 set 通过检查后切换 `current` symlink。第二次安装会直接使用已有 bundle，不下载或重写。
+`scripts/apollo-releases.tsv` 固定精确的上游 tag 和 SHA-256。安装器会复用已验证本机 blobs，在一个由 release lock 和 adapter code 派生的 bundle hash 下构建全部文件，并且只在完整 set 通过检查后切换 `current` symlink。第二次安装会直接使用已有 bundle，不下载或重写。
 
 第一次安装需要网络。只要固定 blobs 仍位于 `~/.local/share/dot-configs/apollo/`，以后就能离线安装。下载失败或 checksum 不匹配时，旧 bundle 保持生效。请看 [Apollo 主题](Apollo-Theme-zh-CN)。
 
@@ -66,18 +65,18 @@ http://127.0.0.1:4142
 
 ```yaml
 claudeSetup: false
-thinkEffort: max
+thinkEffort: high
 upstreamTimeoutSeconds: 900
 gptModel: gpt-6-astra
-opusModel: claude-opus-5
+opusModel: claude-opus-5.5
 claudeUpstreamApi: chat-completions
 ```
 
-`opusModel` 保留 fork 独立的 `claude-opus-5` 路由，不加 `[1m]`。Claude 以原生 `claude-sonnet-5[1m]` 启动；Sonnet、Haiku 和 small-fast 通过 `gptModel` 路由到 Astra。空白 WebSearch 后端也使用 Astra。请看 [Claude Code](Claude-Code-zh-CN)。
+`opusModel` 使用规范上游 ID，不加 `[1m]`。Claude 以原生 `claude-opus-5-5[1m]` 启动，路由到 Opus 5.5。Sonnet、Haiku 和 small-fast 直接调用 `gpt-6-astra[1m]`，空白 WebSearch 后端使用 Astra。Opus 工具选择限制见 [Claude Code](Claude-Code-zh-CN)。
 
-`claudeUpstreamApi: chat-completions` 让 Claude 请求继续使用 Copilot 的 chat-completions API。这是 copilot-relay 0.4.0 的默认值；明确写出后，受管文件与 relay 自带模板一致。`auto` 或 `messages` 会改用 Copilot 原生 Messages API。运行中的旧版 relay 在规范化链接配置时可能移除这个未知字段；应用前需升级并重启 relay。
+`claudeUpstreamApi: chat-completions` 让 Claude 请求继续使用 Copilot 的 chat-completions API。这是 copilot-relay 0.4.0 的默认值；明确写出后，受管文件与 relay 自带模板一致。`auto` 或 `messages` 会改用 Copilot 原生 Messages API。
 
-`claudeSetup: false` 会阻止 relay 重写链接的 Claude settings。Relay 对未指定 effort 的请求回退到 `max`。Claude 保存的 Sonnet 偏好和启动器使用 `max`，Copilot CLI 设置及 `gg` 启动器也使用 `max`；客户端显式指定的 effort 优先于 relay 回退值。模型路由和 relay effort 会热重载，无需重启；已有 shell 需要重新加载 Claude 启动器或打开新 shell。`upstreamTimeoutSeconds: 900` 允许单个 Claude 请求的上游 Copilot 调用最多等待十五分钟。
+`claudeSetup: false` 会阻止 relay 重写链接的 Claude settings。Relay 的 `thinkEffort` 回退值与 Claude 保存的 Opus 偏好、启动器和状态栏回退值都使用 `high`；客户端显式指定的 effort 仍优先。Copilot CLI 和 `gg` 保留独立的 Astra/`high` 默认值。模型路由和 relay effort 会热重载，无需重启；已有 shell 需要重新加载 Claude 启动器或打开新 shell。`upstreamTimeoutSeconds: 900` 允许单个 Claude 请求的上游 Copilot 调用最多等待十五分钟。
 
 登录一次：
 
@@ -229,10 +228,6 @@ startup-item-names --rollback
 安装器把它们合并到本机 Copilot MCP 数据，然后把 server map 导入 `~/.claude.json`。
 
 可选 MCP server 的 key 和 token 保留在本机 `~/.config/github-copilot/mcp.json`。永远不要放进共享文件。
-
-## Claude 临时文件清理
-
-Claude 生命周期 hooks 和 launcher traps 只清理 `/tmp/claude-code-<uid>-cleanup/roots/` 下每次调用独享的受管 root。Playwright 固定版本、隔离运行，并通过 proxy 跳过无浏览器状态时的空操作关闭；浏览器 cache 会保留。运行 `~/.claude/session-cleanup.sh inventory` 可获得受管及旧残留的只读报告。
 
 ## WakaTime
 

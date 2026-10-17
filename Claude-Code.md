@@ -27,32 +27,33 @@ The first Claude Code launch asks if the custom `dummy` API key is allowed. Choo
 The tracked default is:
 
 ```text
-Claude-facing name: claude-sonnet-5[1m]
-Picker name:        native Sonnet name
-Saved Sonnet effort: max
-Launcher effort:     max
-Relay route:        gptModel
-Upstream model:     gpt-6-astra
+Claude-facing name: claude-opus-5-5[1m]
+Picker alias:       opus[1m]
+Saved Opus effort:  high
+Launcher effort:    high
+Relay route:        opusModel
+Upstream model:     claude-opus-5.5
 ```
 
-Claude Code keeps its native client identity. The name has no `opus`, so copilot-relay sends it to `gptModel`.
+Claude Code keeps its native Opus 5.5 identity. The name contains `opus`, so copilot-relay sends it to `opusModel`. The client spelling uses hyphens; the Copilot upstream ID uses a dot. Do not interchange them.
 
 Other routes:
 
 | Claude-facing name | Relay lane | Upstream |
 |---|---|---|
-| `claude-opus-5[1m]` | `opusModel` | `claude-opus-5` |
-| `claude-haiku-4-5-20251001` (Haiku / small-fast) | `gptModel` | `gpt-6-astra` |
+| `gpt-6-astra[1m]` (Sonnet, Haiku, small-fast, GPT picker row) | `gptModel` | `gpt-6-astra` |
 
-Client names and upstream models are separate layers. The client keeps native Anthropic ids; the relay decides the upstream model. Do not write a GPT id, or a `_NAME` / `_DESCRIPTION` display override, into Claude-facing settings.
+Opus keeps its native Anthropic id. Every other slot calls `gpt-6-astra[1m]` directly, so the client name already matches the upstream model and nothing needs remapping. The `/model` picker shows readable labels. The relay still sends any non-Opus name to `gptModel`.
 
-The `[1m]` suffix keeps Claude Code's one-million-token model context accounting; the relay sends canonical `gpt-6-astra` upstream. The Haiku id is the installed CLI's own small-fast id and takes no `[1m]` suffix. This does not guarantee a full 1M-token conversation history; automatic compaction depends on model and output budgets. Relay-side default thinking is `max` in `config/copilot-relay/config.yaml`; the saved Sonnet preference and shell launchers also use `max`.
+The `[1m]` suffix keeps Claude Code's one-million-token context accounting; the relay sends canonical `claude-opus-5.5` upstream without that suffix. Haiku and small-fast use `gpt-6-astra[1m]` too. Context accounting does not guarantee a full 1M-token conversation history; automatic compaction also depends on model and output budgets. Claude's saved Opus and Sonnet preferences, launchers, and status-line effort fallback use `high`, matching the relay's fallback in `config/copilot-relay/config.yaml`.
 
-Use a relay build with GPT-6 Astra support (tracked in [copilot-relay issue #57](https://github.com/D0n9X1n/copilot-relay/issues/57)). Update model and effort defaults in `config/claude/settings.json`, `config/zsh/claude.zsh`, and `config/zsh/cc.zsh` together; the wrappers' `--model` and `--effort` flags override saved settings. The relay's `gptModel` stays suffix-free. Its blank `webSearchBackend` also uses Astra. Keep the Opus route separate.
+The native Opus 5.5 identity is recognized by Claude Code 2.1.281. Update model and effort defaults in `config/claude/settings.json`, `config/zsh/claude.zsh`, and `config/zsh/cc.zsh` together; the wrappers' `--model` and `--effort` flags override saved settings. Keep relay `thinkEffort` aligned as the fallback for requests without effort. The separate `gptModel` stays `gpt-6-astra`, and the blank `webSearchBackend` still uses Astra.
 
 Run `copilot` and enter `/model` to check account availability and effort choices before changing models. That is Copilot's picker, not Claude Code's picker or the relay's local `/v1/models`. After `scripts/check.sh all` passes, apply through `./install.sh` twice and start a new shell and Claude Code session. The installer leaves a healthy relay running; recovery of an unhealthy relay may interrupt requests.
 
-The Sonnet-facing slot routes to GPT-6 Astra through `gptModel`; Opus stays on its separate `opusModel` route. Do not change both routes when a task names only one. Relay route and effort changes hot-reload without a restart.
+Changing only `opusModel` does not select Opus at startup. `ANTHROPIC_MODEL`, the saved `opus[1m]` choice, `ANTHROPIC_DEFAULT_OPUS_MODEL`, and both launchers now agree on native Opus 5.5. Sonnet, Haiku, and small-fast call GPT-6 Astra directly; never point Opus at GPT. Relay route and effort changes hot-reload without a restart.
+
+[Upstream Opus 5.5 verification](https://github.com/D0n9X1n/copilot-relay/issues/81) found that automatic tool use works, but forced `tool_choice` values `tool` and `any` return HTTP 400. The relay preserves that error instead of silently switching to automatic selection.
 
 ## Main settings
 
@@ -62,14 +63,17 @@ The Sonnet-facing slot routes to GPT-6 Astra through `gptModel`; Opus stays on i
 |---|---|
 | `ANTHROPIC_BASE_URL` | `http://127.0.0.1:4142` |
 | `ANTHROPIC_AUTH_TOKEN` | local placeholder `dummy` |
-| `ANTHROPIC_MODEL` | `claude-sonnet-5[1m]` |
-| `ANTHROPIC_DEFAULT_SONNET_MODEL` | `claude-sonnet-5[1m]` |
-| `ANTHROPIC_DEFAULT_HAIKU_MODEL` | `claude-haiku-4-5-20251001` |
-| `ANTHROPIC_SMALL_FAST_MODEL` | `claude-haiku-4-5-20251001` |
-| `model` | `sonnet`; the picker's own short alias |
-| `modelSettings.claude-sonnet-5.effortLevel` | `max`; Sonnet's saved effort preference |
-| `MODEL_REASONING_EFFORT` | `max`; status-line fallback aligned with the launchers' `--effort max` |
-| `CLAUDE_CODE_MAX_CONCURRENT_SUBAGENTS` | `20` |
+| `ANTHROPIC_MODEL` | `claude-opus-5-5[1m]` |
+| `ANTHROPIC_DEFAULT_OPUS_MODEL` | `claude-opus-5-5[1m]`; resolves the native Opus alias |
+| `ANTHROPIC_DEFAULT_SONNET_MODEL` | `gpt-6-astra[1m]` |
+| `ANTHROPIC_DEFAULT_HAIKU_MODEL` | `gpt-6-astra[1m]` |
+| `ANTHROPIC_SMALL_FAST_MODEL` | `gpt-6-astra[1m]` |
+| `model` | `opus[1m]`; the picker's native alias |
+| `modelPicker` | only `Opus 5.5 (1M context)` and `GPT-6 Astra (1M context)`; replaces the built-in list |
+| `modelSettings.claude-opus-5-5.effortLevel` | `high`; Opus 5.5's saved effort preference |
+| `modelSettings.claude-sonnet-5.effortLevel` | `high`; Sonnet 5's saved effort preference |
+| `MODEL_REASONING_EFFORT` | `high`; status-line fallback aligned with the launchers' `--effort high` |
+| `CLAUDE_CODE_MAX_CONCURRENT_SUBAGENTS` | `16` |
 | `statusLine.refreshInterval` | `100` |
 | `theme` | `custom:apollo`; generated theme assets stay local |
 | `CLAUDE_CODE_TMUX_TRUECOLOR` | `"1"`; skip Claude's tmux 256-color cap |
@@ -78,13 +82,28 @@ The Sonnet-facing slot routes to GPT-6 Astra through `gptModel`; Opus stays on i
 | `CLAUDE_AUTOCOMPACT_PCT_OVERRIDE` | `"100"`; retained percentage override |
 | `feedbackDrafts` | `off` |
 
-`refreshInterval` belongs inside `statusLine`. Keep the Sonnet `modelSettings` preference, `MODEL_REASONING_EFFORT`, and both launchers aligned at `max`. `MODEL_REASONING_EFFORT` is a status-line fallback, not an API effort control. The launchers' explicit `--effort` flags override the saved preference unless you supply another effort flag. No top-level `effortLevel` is managed. `max` is the shared reasoning-effort default for Claude Code and [Copilot CLI](Copilot-CLI), not a model name.
+`refreshInterval` belongs inside `statusLine`. The saved Opus and Sonnet preferences both use `high`. `MODEL_REASONING_EFFORT` is a status-line fallback, not an API effort control. The launchers pass `--effort high`; an explicit effort on the `claude` command overrides it. No top-level `effortLevel` is managed. [Copilot CLI](Copilot-CLI) keeps its separate Astra/`high` defaults.
 
-The fork keeps the native `/model` picker without custom GPT rows or display overrides. No `modelPicker` or `availableModels` override is managed.
+### Model picker
+
+`/model` offers two final choices:
+
+| Row | Model | Description |
+|---|---|---|
+| Opus 5.5 (1M context) | `opus[1m]` | Most capable for ambitious work |
+| GPT-6 Astra (1M context) | `gpt-6-astra[1m]` | GPT-6 Astra through copilot-relay |
+
+`modelPicker.replaceBuiltInOptions` hides the built-in rows, including Haiku and `opusplan`. Claude Code always adds a **Default** row; it resolves to Opus 5.5 and cannot be hidden. The GPT row sets `behavesAs: claude-sonnet-5`, so Claude Code treats it like Sonnet 5 for effort and 1M context.
+
+This is a picker change, not a hard block. No `availableModels` list is set. `modelPicker` needs Claude Code 2.1.242 or later; `behavesAs` needs 2.1.257 or later.
+
+A sandboxed Claude Code 2.1.286 check showed exactly three rows. Against a local mock, the default sent `claude-opus-5-5`. `--model sonnet`, `--model haiku`, and the GPT row each sent `gpt-6-astra` with `high` effort, adaptive thinking, and the 1M context beta. Small real requests through the relay returned `ok` on each path.
+
+An isolated Claude Code 2.1.281 check, run when the default was `xhigh`, verified settings-only, picker-alias, and wrapper launches send `model: claude-opus-5-5` with the configured `output_config.effort` and the 1M context beta. The default is now `high`; that check was not rerun. An explicit Sonnet/`low` override still wins. The check used a loopback mock, a temporary home, and a macOS sandbox blocking external networking and real-home/keychain access; it was not a paid model call or an upstream capacity test.
 
 ### Automatic compaction
 
-The configured window is not the compaction trigger. `autoCompactWindow: 770000` and the `100` percentage override are retained. With Claude Code 2.1.261's native Sonnet output reserve, the calculation was `(770000 - 20000) × 100% = 750000`. This is not a fresh runtime measurement or a threshold for other models.
+The configured window is not the compaction trigger. `autoCompactWindow: 770000` and the `100` percentage override are retained. The earlier 750,000-token calculation used Claude Code 2.1.261's Sonnet output reserve; it is not a verified Opus 5.5 threshold. The current offline Opus request allowed 128,000 output tokens, but that request cap alone does not establish the compaction reserve or trigger.
 
 CLI version, model, output budgets, and environment overrides can change when compaction runs. A turn can cross a trigger before compaction starts. Do not treat these settings as a hard transcript-size limit or guaranteed retained history. Start a new Claude Code session after editing the source settings.
 
@@ -96,18 +115,6 @@ CLI version, model, output budgets, and environment overrides can change when co
 `install.sh` generates `~/.claude/themes/apollo.json` from the verified canonical Apollo release and preserves every unrelated field when it selects `custom:apollo`. The generated theme is local state, not a Git source.
 
 Do not put the local state file in Git.
-
-## Deterministic cleanup
-
-The `claude` and `cc` wrappers launch the real CLI through `~/.claude/session-cleanup.sh`. Each invocation receives a private mode-0700 root under `/tmp/claude-code-<uid>-cleanup/roots/`. Lifecycle hooks clear only that validated root: `SessionStart` exposes its `tools/` directory as `TMPDIR`, `Stop` closes Playwright and clears turn files, `StopFailure` performs best-effort turn cleanup, and `SessionEnd` plus the launcher trap perform final cleanup.
-
-Playwright MCP runs through `~/.claude/playwright-mcp.sh`, pinned to `0.0.79` with `--isolated`. A JSON-RPC proxy avoids launching Chromium for an idle `browser_close` hook and keeps generated output inside the owned root. Browser binaries under `~/Library/Caches/ms-playwright` are preserved. Ownership, token, UID, mode, and symlink validation prevent deleting another session or arbitrary paths. Read-only inventory:
-
-```sh
-~/.claude/session-cleanup.sh inventory
-```
-
-The cleanup scripts are tracked under `scripts/claude/` and installed through `config/manifest.tsv`. Browser-operation generations keep an older close response from hiding a newer navigation; the final close still reaches Playwright.
 
 ## Global instructions
 
@@ -123,8 +130,8 @@ After a PR merges, the global rules require local cleanup before the task is cal
 
 ```text
 --permission-mode bypassPermissions
---model claude-sonnet-5[1m]
---effort max
+--model claude-opus-5-5[1m]
+--effort high
 ```
 
 An explicit `--model`, `--model=`, `--effort`, or `--effort=` on the command line suppresses the matching default; the other default still applies.
@@ -148,7 +155,7 @@ Use `rmux claude` only when Claude Code should create agent-team panes. RMUX giv
 
 Claude Code v2.1.217 or later is required.
 
-The native admission value is 20. It is not a hard global ceiling:
+The native admission value is 16. It is not a hard global ceiling:
 
 - a user-started `/subtask` uses a slot but is not blocked by the same boundary;
 - a resumed agent can pass the configured count;
@@ -169,6 +176,8 @@ Claude and Copilot status lines share the same five-line shape, locally generate
 
 Both scripts source the same generated Apollo color include. If it is missing or color is disabled, they remain readable without colors. Claude's custom status line has no live-subagent count or tree because Claude Code has native subagent UI. Copilot keeps the custom rows.
 
+Skills and Agents count user and project files plus the skills and agents of each enabled plugin. The script reads `installPath` from `~/.claude/plugins/installed_plugins.json` and `enabledPlugins` from user, project, and local settings; a later scope wins. It counts `skills/*/SKILL.md` and `agents/*.md` there. The plugin counts are cached per working directory and recomputed only when one of those files changes.
+
 ## Plugins
 
 The tracked settings enable:
@@ -178,8 +187,9 @@ The tracked settings enable:
 - `clangd-lsp@claude-plugins-official`
 - `swift-lsp@claude-plugins-official`
 - `claude-code-wakatime@wakatime`
+- `feature-crew@feature-crew`
 
-The WakaTime marketplace points to the official `wakatime/claude-code-wakatime` Git repository.
+The WakaTime marketplace points to the official `wakatime/claude-code-wakatime` Git repository. The Feature-Crew marketplace points to the GitHub repository `D0n9X1n/feature-crew`; `install.sh` also installs or updates that plugin in each CLI on PATH. An old script install of Feature-Crew in `~/.claude` would shadow the plugin: remove it once with `./install.sh` from a Feature-Crew clone.
 
 ## Common fixes
 
@@ -199,7 +209,7 @@ The first prompt was answered no. In local `~/.claude.json`, move `dummy` from `
 
 ### Small jobs get `model_not_supported`
 
-Keep both the Haiku and small-fast aliases set to `claude-haiku-4-5-20251001`, the installed CLI's own small-fast id. Do not add a `[1m]` suffix there. Check that `gptModel` remains `gpt-6-astra` and that the relay base URL is right.
+Keep the Haiku and small-fast aliases set to `gpt-6-astra[1m]`, the same model as the GPT picker row. Check that `gptModel` is still `gpt-6-astra` and that the relay base URL is right.
 
 ### Relay rewrites settings
 

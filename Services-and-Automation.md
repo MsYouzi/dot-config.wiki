@@ -11,16 +11,15 @@ Copilot uses its built-in GitHub integration; Claude uses authenticated `gh`. No
 On macOS, the installer can add:
 
 - Homebrew
-- native tmux (RMUX configuration is retained for Windows)
-- WezTerm for the fork's legacy compatibility profile
+- native tmux and RMUX
 - Claude Code from the Homebrew cask
 - Copilot CLI and copilot-relay from npm
 - oh-my-zsh
 - shell tools such as `eza`, `jq`, `neovim`, and autojump
 - Recursive and Nerd fonts
 - RecMono Baker and St.Helens fonts from the MOSconfig release
-- checksum-pinned Apollo release inputs with fork-owned Catppuccin adapters for SonicTerm, RMUX, native tmux, and eza
-- local Catppuccin adapters for Claude, both status lines, and the shell prompt
+- pinned Apollo theme releases for SonicTerm, RMUX, native tmux, and eza
+- local Apollo adapters for Claude, both status lines, and the shell prompt
 
 The required Claude Code version is v2.1.217 or later. eza v0.23.5 or later is required for `theme.yml`.
 
@@ -36,7 +35,7 @@ The install log is `~/Library/Logs/dot-configs-install.log`.
 
 ## Apollo release bundle
 
-`scripts/apollo-releases.tsv` pins exact upstream tags and SHA-256 values. The fork then applies tracked Catppuccin inputs from `scripts/theme/`. The installer reuses verified local blobs, builds all files under one bundle hash derived from the release lock, adapter code, and fork theme inputs, and changes the `current` symlink only after the complete set validates. A second install uses the existing bundle without downloading or rewriting it.
+`scripts/apollo-releases.tsv` pins exact upstream tags and SHA-256 values. The installer reuses verified local blobs, builds all files under one bundle hash derived from the release lock and adapter code, and changes the `current` symlink only after the complete set validates. A second install uses the existing bundle without downloading or rewriting it.
 
 A first install needs network access. Later installs work offline while the pinned blobs remain under `~/.local/share/dot-configs/apollo/`. A failed download or checksum keeps the previous bundle active. See [Apollo theme](Apollo-Theme).
 
@@ -66,18 +65,18 @@ Important values:
 
 ```yaml
 claudeSetup: false
-thinkEffort: max
+thinkEffort: high
 upstreamTimeoutSeconds: 900
 gptModel: gpt-6-astra
-opusModel: claude-opus-5
+opusModel: claude-opus-5.5
 claudeUpstreamApi: chat-completions
 ```
 
-`opusModel` keeps the fork's separate `claude-opus-5` route without `[1m]`. Claude starts with native `claude-sonnet-5[1m]`; Sonnet, Haiku, and small-fast route through `gptModel` to Astra. The blank WebSearch backend also uses Astra. See [Claude Code](Claude-Code).
+`opusModel` uses the canonical upstream ID without `[1m]`. Claude starts with native `claude-opus-5-5[1m]` and routes to Opus 5.5. Sonnet, Haiku, and small-fast call `gpt-6-astra[1m]` directly, and the blank WebSearch backend uses Astra. See [Claude Code](Claude-Code) for the Opus tool-selection limit.
 
-`claudeUpstreamApi: chat-completions` keeps Claude requests on Copilot's chat-completions API. It is copilot-relay 0.4.0's default, written out so the tracked file matches the relay's own template. `auto` or `messages` would use Copilot's native Messages API instead. Older running relay builds can remove this unknown field when normalizing the linked config; upgrade and restart the relay before applying it.
+`claudeUpstreamApi: chat-completions` keeps Claude requests on Copilot's chat-completions API. It is copilot-relay 0.4.0's default, written out so the tracked file matches the relay's own template. `auto` or `messages` would use Copilot's native Messages API instead.
 
-`claudeSetup: false` stops the relay from rewriting the linked Claude settings. The relay fallback is `max` for requests that omit effort. Claude's saved Sonnet preference and launchers use `max`, as do Copilot CLI's settings and `gg` launcher; explicit client effort takes precedence over the relay fallback. Model routes and relay effort hot-reload without a restart; existing shells need their Claude launchers reloaded or a new shell. `upstreamTimeoutSeconds: 900` allows up to fifteen minutes for a single Claude request's upstream Copilot calls.
+`claudeSetup: false` stops the relay from rewriting the linked Claude settings. The relay's `thinkEffort` fallback and Claude's saved Opus preference, launchers, and status-line fallback use `high`. Explicit client effort still takes precedence. Copilot CLI and `gg` retain their separate Astra/`high` defaults. Model routes and relay effort hot-reload without a restart; existing shells need their Claude launchers reloaded or a new shell. `upstreamTimeoutSeconds: 900` allows up to fifteen minutes for a single Claude request's upstream Copilot calls.
 
 Login once:
 
@@ -229,10 +228,6 @@ Not every detail name should change: the iStat daemon and TeamViewer helpers alr
 The installer merges them into local Copilot MCP data and then imports the server map into `~/.claude.json`.
 
 Keys and tokens for optional MCP servers stay in local `~/.config/github-copilot/mcp.json`. Never put them in the shared file.
-
-## Claude temporary-file cleanup
-
-Claude lifecycle hooks and launcher traps clean only per-invocation owned roots under `/tmp/claude-code-<uid>-cleanup/roots/`. Playwright is pinned, isolated, and routed through a proxy that suppresses no-op browser closes. The browser cache is retained. Run `~/.claude/session-cleanup.sh inventory` for a read-only report of owned and legacy residue.
 
 ## WakaTime
 

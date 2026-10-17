@@ -43,9 +43,9 @@ config/copilot/statusline.sh
 保持这些模型路由：
 
 - Opus 名称通过 `opusModel` 路由，保持原生。
-- 原生 Sonnet 和 Haiku 客户端名称通过 `gptModel` 路由到 `gpt-6-astra`。
+- 其他 Claude 槽位调用 `gpt-6-astra[1m]`，通过 `gptModel` 路由。
 
-不要把 Opus 指向 GPT，也不要用 GPT ID 替换原生 Claude 客户端 ID。受管 effort 保持为 `max`，原生 subagent admission 保持为 `20`。
+不要把 Opus 指向 GPT。
 
 任何用户可见或行为变化，都要在同一改动中更新对应英文和中文 Wiki 页面。根 README 保持简短。
 
@@ -72,7 +72,7 @@ scripts/check.sh rmux
 scripts/check.sh tmux
 ```
 
-`models` 断言受管模型选择器：Claude 设置和启动器 wrapper 中的原生客户端 ID、Copilot 自己的 GPT-6 Astra 设置、max effort，以及 relay 独立的 Opus 路由。`mcp` 检查隔离的 Playwright launcher，并确认没有重复的 GitHub 条目或 PAT 模板。`smoke` 还会运行清理隔离/生命周期测试和非阻塞 Playwright proxy 测试。
+`models` 断言受管模型选择器：作为 Claude 默认值和启动器 wrapper 中的原生 Opus 5.5、其他 Claude 槽位使用的 `gpt-6-astra[1m]`、两个选择器行、Copilot 自己的 GPT-6 Astra 设置，以及 relay 独立的 Opus 路由。`mcp` 检查共享 MCP 默认值：保留 Playwright，不配置重复的 GitHub 条目或 PAT 模板。
 
 状态栏布局、缓存和生成的 palette 由两个 provider 共享，所以修改任一脚本或生成器时，由 `apollo` 和 `smoke` 一起检查。provider 各自的强调仍然不同：Copilot 使用亮前景角色并保留实时 subagent 行，Claude 两者都不用。修改共享生成器时，保持 Claude 输出不变。
 

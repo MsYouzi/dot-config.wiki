@@ -27,32 +27,33 @@ Claude Code 第一次启动时会问是否允许自定义 `dummy` API key。请�
 受管默认值：
 
 ```text
-Claude 端名称： claude-sonnet-5[1m]
-Picker 名称：    原生 Sonnet 名称
-Sonnet 保存偏好：max
-启动器 effort：  max
-Relay 路由：     gptModel
-上游模型：       gpt-6-astra
+Claude 端名称： claude-opus-5-5[1m]
+Picker 别名：   opus[1m]
+Opus 保存偏好： high
+启动器 effort： high
+Relay 路由：    opusModel
+上游模型：      claude-opus-5.5
 ```
 
-Claude Code 保留原生客户端身份。名称不含 `opus`，因此 copilot-relay 会将其发送到 `gptModel`。
+Claude Code 保留原生 Opus 5.5 身份。名称包含 `opus`，所以 copilot-relay 会把它发送到 `opusModel`。客户端拼写使用连字符，Copilot 上游 ID 使用小数点，两者不要混用。
 
 其他路由：
 
 | Claude 端名称 | Relay lane | 上游 |
 |---|---|---|
-| `claude-opus-5[1m]` | `opusModel` | `claude-opus-5` |
-| `claude-haiku-4-5-20251001`（Haiku / small-fast） | `gptModel` | `gpt-6-astra` |
+| `gpt-6-astra[1m]`（Sonnet、Haiku、small-fast、GPT 选择器行） | `gptModel` | `gpt-6-astra` |
 
-客户端名称和上游模型是不同层。客户端保留原生 Anthropic ID，由 relay 选择上游模型。不要在 Claude 端设置中写入 GPT ID 或 `_NAME` / `_DESCRIPTION` 显示覆盖。
+Opus 保留原生 Anthropic ID。其他槽位直接调用 `gpt-6-astra[1m]`，客户端名称已与上游模型一致，不再需要重映射。`/model` 选择器显示易读的标签。Relay 仍会把任何非 Opus 名称发送到 `gptModel`。
 
-`[1m]` 后缀让 Claude Code 使用一百万 token 的模型 context 计数；relay 向上游发送规范 ID `gpt-6-astra`。Haiku ID 是已安装 CLI 自身的 small-fast ID，不加 `[1m]` 后缀。这不保证保留完整的 1M-token 对话历史；自动压缩取决于模型和输出预算。Relay 端默认 thinking 在 `config/copilot-relay/config.yaml` 中设为 `max`；Sonnet 保存的偏好和 shell 启动器也使用 `max`。
+`[1m]` 后缀让 Claude Code 使用一百万 token 的 context 计数；relay 向上游发送不带该后缀的规范 ID `claude-opus-5.5`。Haiku 和 small-fast 也使用 `gpt-6-astra[1m]`。Context 计数不保证保留完整的 1M-token 对话历史；自动压缩还取决于模型和输出预算。Claude 保存的 Opus 和 Sonnet 偏好、启动器和状态栏 effort 回退值都使用 `high`，与 `config/copilot-relay/config.yaml` 中的 relay 回退值一致。
 
-使用支持 GPT-6 Astra 的 relay 版本（见 [copilot-relay issue #57](https://github.com/D0n9X1n/copilot-relay/issues/57)）。修改模型和 effort 默认值时应同时更新 `config/claude/settings.json`、`config/zsh/claude.zsh` 和 `config/zsh/cc.zsh`；wrapper 的 `--model` 和 `--effort` flags 优先于保存的设置。Relay 的 `gptModel` 不带后缀，空白 `webSearchBackend` 也使用 Astra。保持 Opus 路由独立。
+Claude Code 2.1.281 能识别原生 Opus 5.5 身份。修改模型和 effort 默认值时应同时更新 `config/claude/settings.json`、`config/zsh/claude.zsh` 和 `config/zsh/cc.zsh`；wrapper 的 `--model` 和 `--effort` flags 优先于保存的设置。Relay 的 `thinkEffort` 也应保持一致，作为未指定 effort 的请求回退值。独立的 `gptModel` 仍为 `gpt-6-astra`，空白的 `webSearchBackend` 仍使用 Astra。
 
 切换模型前，运行 `copilot` 并输入 `/model`，检查账号可用性和 effort 选项。这是 Copilot 的选择器，不是 Claude Code 的选择器，也不是 relay 本地的 `/v1/models`。`scripts/check.sh all` 通过后，运行两次 `./install.sh` 应用配置，再启动新的 shell 和 Claude Code 会话。安装器会保留健康的 relay 进程；恢复不健康的 relay 时可能中断请求。
 
-Sonnet 槽位通过 `gptModel` 路由到 GPT-6 Astra；Opus 保留独立的 `opusModel` 路由。任务只涉及一个模型系列时，不要同时修改另一个。Relay 路由和 effort 修改会热重载，无需重启。
+只修改 `opusModel` 不会让启动时选用 Opus。现在 `ANTHROPIC_MODEL`、保存的 `opus[1m]` 选择、`ANTHROPIC_DEFAULT_OPUS_MODEL` 和两个启动器都指向原生 Opus 5.5。Sonnet、Haiku 和 small-fast 直接调用 GPT-6 Astra；不要把 Opus 指向 GPT。Relay 路由和 effort 修改会热重载，无需重启。
+
+[上游 Opus 5.5 验证](https://github.com/D0n9X1n/copilot-relay/issues/81)确认自动工具调用可用，但强制指定 `tool_choice` 为 `tool` 或 `any` 会返回 HTTP 400。Relay 保留该错误，不会静默改成自动选择。
 
 ## 主要设置
 
@@ -62,14 +63,17 @@ Sonnet 槽位通过 `gptModel` 路由到 GPT-6 Astra；Opus 保留独立的 `opu
 |---|---|
 | `ANTHROPIC_BASE_URL` | `http://127.0.0.1:4142` |
 | `ANTHROPIC_AUTH_TOKEN` | 本机占位符 `dummy` |
-| `ANTHROPIC_MODEL` | `claude-sonnet-5[1m]` |
-| `ANTHROPIC_DEFAULT_SONNET_MODEL` | `claude-sonnet-5[1m]` |
-| `ANTHROPIC_DEFAULT_HAIKU_MODEL` | `claude-haiku-4-5-20251001` |
-| `ANTHROPIC_SMALL_FAST_MODEL` | `claude-haiku-4-5-20251001` |
-| `model` | `sonnet`；选择器自身的短别名 |
-| `modelSettings.claude-sonnet-5.effortLevel` | `max`；Sonnet 保存的 effort 偏好 |
-| `MODEL_REASONING_EFFORT` | `max`；状态栏回退值与启动器的 `--effort max` 保持一致 |
-| `CLAUDE_CODE_MAX_CONCURRENT_SUBAGENTS` | `20` |
+| `ANTHROPIC_MODEL` | `claude-opus-5-5[1m]` |
+| `ANTHROPIC_DEFAULT_OPUS_MODEL` | `claude-opus-5-5[1m]`；解析原生 Opus 别名 |
+| `ANTHROPIC_DEFAULT_SONNET_MODEL` | `gpt-6-astra[1m]` |
+| `ANTHROPIC_DEFAULT_HAIKU_MODEL` | `gpt-6-astra[1m]` |
+| `ANTHROPIC_SMALL_FAST_MODEL` | `gpt-6-astra[1m]` |
+| `model` | `opus[1m]`；选择器的原生别名 |
+| `modelPicker` | 只有 `Opus 5.5 (1M context)` 和 `GPT-6 Astra (1M context)`；替换内置列表 |
+| `modelSettings.claude-opus-5-5.effortLevel` | `high`；Opus 5.5 保存的 effort 偏好 |
+| `modelSettings.claude-sonnet-5.effortLevel` | `high`；Sonnet 5 保存的 effort 偏好 |
+| `MODEL_REASONING_EFFORT` | `high`；状态栏回退值与启动器的 `--effort high` 保持一致 |
+| `CLAUDE_CODE_MAX_CONCURRENT_SUBAGENTS` | `16` |
 | `statusLine.refreshInterval` | `100` |
 | `theme` | `custom:apollo`；生成的主题资源仍保留在本机 |
 | `CLAUDE_CODE_TMUX_TRUECOLOR` | `"1"`；跳过 Claude 的 tmux 256 色限制 |
@@ -78,13 +82,28 @@ Sonnet 槽位通过 `gptModel` 路由到 GPT-6 Astra；Opus 保留独立的 `opu
 | `CLAUDE_AUTOCOMPACT_PCT_OVERRIDE` | `"100"`；保留的百分比覆盖值 |
 | `feedbackDrafts` | `off` |
 
-`refreshInterval` 必须放在 `statusLine` 里面。Sonnet 的 `modelSettings` 偏好、`MODEL_REASONING_EFFORT` 和两个启动器应统一为 `max`。`MODEL_REASONING_EFFORT` 是状态栏回退值，不控制 API effort。除非显式提供其他 effort flag，否则启动器的 `--effort` 会覆盖保存的偏好。不管理顶层 `effortLevel`。`max` 是 Claude Code 和 [Copilot CLI](Copilot-CLI-zh-CN) 共同的默认推理强度，不是模型名称。
+`refreshInterval` 必须放在 `statusLine` 里面。保存的 Opus 和 Sonnet 偏好都使用 `high`。`MODEL_REASONING_EFFORT` 是状态栏回退值，不控制 API effort。启动器传入 `--effort high`；`claude` 命令上显式指定的 effort 会覆盖它。不管理顶层 `effortLevel`。[Copilot CLI](Copilot-CLI-zh-CN) 保留独立的 Astra/`high` 默认值。
 
-Fork 保留原生 `/model` 选择器，不添加自定义 GPT 行或显示覆盖。不管理 `modelPicker` 或 `availableModels` 覆盖。
+### 模型选择器
+
+`/model` 提供两个最终选择：
+
+| 行 | 模型 | 说明 |
+|---|---|---|
+| Opus 5.5 (1M context) | `opus[1m]` | Most capable for ambitious work |
+| GPT-6 Astra (1M context) | `gpt-6-astra[1m]` | GPT-6 Astra through copilot-relay |
+
+`modelPicker.replaceBuiltInOptions` 隐藏内置行，包括 Haiku 和 `opusplan`。Claude Code 总会加上 **Default** 行；它解析为 Opus 5.5，不能隐藏。GPT 行设置 `behavesAs: claude-sonnet-5`，所以 Claude Code 在 effort 和 1M context 上把它当作 Sonnet 5。
+
+这只改变选择器，不是硬性禁止。没有设置 `availableModels`。`modelPicker` 需要 Claude Code 2.1.242 或更高版本；`behavesAs` 需要 2.1.257 或更高版本。
+
+在 sandbox 中运行的 Claude Code 2.1.286 检查显示正好三行。对本机 mock，默认请求发送 `claude-opus-5-5`。`--model sonnet`、`--model haiku` 和 GPT 行都发送 `gpt-6-astra`，带 `high` effort、adaptive thinking 和 1M context beta。通过 relay 的小型真实请求在每条路径上都返回 `ok`。
+
+独立的 Claude Code 2.1.281 检查（在默认值为 `xhigh` 时运行）验证了仅使用设置、picker 别名和 wrapper 启动时，请求均发送 `model: claude-opus-5-5`、所配置的 `output_config.effort` 和 1M context beta。默认值现为 `high`；该检查未重新运行。显式指定 Sonnet/`low` 仍优先。检查使用回环 mock、临时 home 和 macOS sandbox，阻止外部网络及真实 home/keychain 访问；没有付费模型调用，也不是上游容量测试。
 
 ### 自动压缩
 
-配置窗口不等于压缩触发阈值。`autoCompactWindow: 770000` 和 `100` 百分比覆盖值保持不变。按 Claude Code 2.1.261 原生 Sonnet 的输出预留量，计算为 `(770000 - 20000) × 100% = 750000`。这不是新的运行时实测，也不代表其他模型的阈值。
+配置窗口不等于压缩触发阈值。`autoCompactWindow: 770000` 和 `100` 百分比覆盖值保持不变。之前的 750,000-token 计算使用 Claude Code 2.1.261 的 Sonnet 输出预留量，不是已验证的 Opus 5.5 阈值。当前离线 Opus 请求允许 128,000 输出 tokens，但单凭请求上限不能确定压缩预留量或触发点。
 
 CLI 版本、模型、输出预算和环境覆盖都可能改变压缩时机；某一轮可能先越过触发点再开始压缩。不要把这些设置当作对话大小硬上限或历史保留保证。编辑源设置后请启动新的 Claude Code 会话。
 
@@ -96,18 +115,6 @@ CLI 版本、模型、输出预算和环境覆盖都可能改变压缩时机；�
 `install.sh` 会从已验证的规范 Apollo release 生成 `~/.claude/themes/apollo.json`，并在选择 `custom:apollo` 时保留所有无关字段。生成主题是本机状态，不是 Git 源文件。
 
 不要把本机状态文件放进 Git。
-
-## 确定性清理
-
-`claude` 和 `cc` wrappers 通过 `~/.claude/session-cleanup.sh` 启动真实 CLI。每次调用都会在 `/tmp/claude-code-<uid>-cleanup/roots/` 下得到独立的 mode-0700 root。生命周期 hooks 只清理经过验证的 root：`SessionStart` 把其中的 `tools/` 目录设为 `TMPDIR`，`Stop` 关闭 Playwright 并清理本轮文件，`StopFailure` 尽力执行本轮清理，`SessionEnd` 与 launcher trap 执行最终清理。
-
-Playwright MCP 通过 `~/.claude/playwright-mcp.sh` 运行，固定为 `0.0.79` 并启用 `--isolated`。JSON-RPC proxy 避免空闲的 `browser_close` hook 启动 Chromium，并把生成输出限制在受管 root 中。`~/Library/Caches/ms-playwright` 下的浏览器二进制会保留。所有删除都先验证 ownership token、UID、mode 和 symlink，避免删除其他 session 或任意路径。只读清单：
-
-```sh
-~/.claude/session-cleanup.sh inventory
-```
-
-清理脚本保存在 `scripts/claude/`，并通过 `config/manifest.tsv` 安装。浏览器操作的 generation 计数避免较早的关闭响应覆盖较新的导航状态，确保最终关闭请求仍会发送给 Playwright。
 
 ## 全局指令
 
@@ -123,8 +130,8 @@ PR 合并后，全局规则要求先完成本机清理，再宣布任务完成�
 
 ```text
 --permission-mode bypassPermissions
---model claude-sonnet-5[1m]
---effort max
+--model claude-opus-5-5[1m]
+--effort high
 ```
 
 命令行上显式给出 `--model`、`--model=`、`--effort` 或 `--effort=` 时，对应的默认值不再注入；另一个默认值仍然生效。
@@ -148,7 +155,7 @@ source ~/.oh-my-zsh/custom/cc.zsh
 
 需要 Claude Code v2.1.217 或更高版本。
 
-原生 admission 值是 20。它不是全局硬上限：
+原生 admission 值是 16。它不是全局硬上限：
 
 - 用户启动的 `/subtask` 会占一个 slot，但不被同一个边界拦截；
 - 恢复的 agent 可以超过设置数量；
@@ -169,6 +176,8 @@ Claude 与 Copilot 状态栏共享五行布局、本机生成的 Apollo 颜色�
 
 两个脚本读取同一个本机生成 Apollo 颜色 include。文件缺失或禁用颜色时，它们仍会输出可读的无色内容。Claude 自定义状态栏没有 live-subagent 数量或树，因为 Claude Code 已有原生 subagent UI。Copilot 保留自定义 rows。
 
+Skills 和 Agents 统计 user 和 project 文件，也统计每个已启用 plugin 的 skills 和 agents。脚本从 `~/.claude/plugins/installed_plugins.json` 读取 `installPath`，从 user、project 和 local settings 读取 `enabledPlugins`；后面的 scope 优先。它统计其中的 `skills/*/SKILL.md` 和 `agents/*.md`。plugin 数量按工作目录缓存，只在这些文件变化时重新计算。
+
 ## Plugins
 
 受管设置启用：
@@ -178,8 +187,9 @@ Claude 与 Copilot 状态栏共享五行布局、本机生成的 Apollo 颜色�
 - `clangd-lsp@claude-plugins-official`
 - `swift-lsp@claude-plugins-official`
 - `claude-code-wakatime@wakatime`
+- `feature-crew@feature-crew`
 
-WakaTime marketplace 指向官方 `wakatime/claude-code-wakatime` Git 仓库。
+WakaTime marketplace 指向官方 `wakatime/claude-code-wakatime` Git 仓库。Feature-Crew marketplace 指向 GitHub 仓库 `D0n9X1n/feature-crew`；`install.sh` 也会在 PATH 上的每个 CLI 中安装或更新这个 plugin。`~/.claude` 中旧的 Feature-Crew 脚本安装会遮挡 plugin：在 Feature-Crew 克隆中运行一次 `./install.sh` 删除它。
 
 ## 常见问题
 
@@ -199,7 +209,7 @@ Claude Code 2.1.278 在存在 `TMUX` 时会把输出限制为 256 色，即使�
 
 ### 小任务出现 `model_not_supported`
 
-保持 Haiku 和 small-fast aliases 都是 `claude-haiku-4-5-20251001`，即已安装 CLI 自身的 small-fast ID，不要添加 `[1m]` 后缀。检查 `gptModel` 仍是 `gpt-6-astra`，并确认 relay base URL 正确。
+保持 Haiku 和 small-fast aliases 都是 `gpt-6-astra[1m]`，与 GPT 选择器行相同。检查 `gptModel` 仍是 `gpt-6-astra`，并确认 relay base URL 正确。
 
 ### Relay 重写 settings
 

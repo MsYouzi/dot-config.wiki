@@ -7,16 +7,16 @@ This repo is for macOS. `install.sh` can set up a new Mac. It is safe to run aga
 ## Install
 
 ```sh
-git clone git@github.com:MsYouzi/dot-config.git ~/Public/dot-configs
+git clone git@github.com:D0n9X1n/dot-config.git ~/Public/dot-configs
 cd ~/Public/dot-configs
 ./install.sh
 ```
 
-The script can install Homebrew, native tmux, WezTerm, Claude Code, Copilot CLI, copilot-relay, shell tools, fonts, and oh-my-zsh. It downloads and verifies the pinned theme inputs, applies this fork's Catppuccin adapters, then links the files listed in `config/manifest.tsv`.
+The script can install Homebrew, native tmux, Claude Code, Copilot CLI, copilot-relay, shell tools, fonts, and oh-my-zsh. It downloads and verifies the pinned Apollo theme releases, builds local adapters, then links the files listed in `config/manifest.tsv`.
 
-Native tmux is the macOS/Linux default; RMUX configuration remains for Windows. Existing RMUX servers are left running, with separate sessions and state. Both profiles share the fork's Catppuccin palette and status style. The native profile targets tmux 3.7c. The former tmux profile remains an optional legacy config, not the active `~/.tmux.conf`.
+Native tmux and RMUX run side by side with the same Apollo theme and status style. They have separate sessions and state. The native profile targets tmux 3.7, already installed on this Mac.
 
-The first theme-bundle install needs network access. Later runs can reuse the verified local bundle under `~/.local/share/dot-configs/apollo/`.
+The first Apollo install needs network access. Later runs can reuse the verified local bundle under `~/.local/share/dot-configs/apollo/`.
 
 The full log is here:
 

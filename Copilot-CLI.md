@@ -11,7 +11,7 @@ Copilot CLI files live under `config/copilot/`. They install under `~/.copilot/`
 ```text
 model:       gpt-6-astra
 context:     long_context
-effort:      max
+effort:      high
 permissions: allow-all
 theme:       default (terminal Base-16)
 keep alive:  busy
@@ -65,7 +65,7 @@ gg my-project    # titled, unrestricted Copilot session
 
 The managed `copilot` alias calls a helper that adds `--yolo` and forwards your arguments unchanged. `gg` also passes `--yolo`. This is identical to `--allow-all`, or `--allow-all-tools --allow-all-paths --allow-all-urls`: tools, paths, and URLs do not ask for approval. No default flags need to be typed. Explicit deny rules and organization policy still apply.
 
-`settings.json` also sets `defaultPermissionMode: "allow-all"` for new interactive sessions launched without the alias. The alias covers resumed sessions and `-p` runs too. This changes permissions, not autopilot mode. GPT-6 Astra, long context, and max effort are the defaults; `gg` also pins them at launch. `max` is the shared reasoning-effort default with [Claude Code](Claude-Code), not a model name. For a one-off override, use `copilot --effort <level>`; `gg` arguments are a title, not CLI flags.
+`settings.json` also sets `defaultPermissionMode: "allow-all"` for new interactive sessions launched without the alias. The alias covers resumed sessions and `-p` runs too. This changes permissions, not autopilot mode. GPT-6 Astra, long context, and high effort are the defaults; `gg` also pins them at launch. These defaults are separate from [Claude Code](Claude-Code), which starts with Opus 5.5 at `high`. For a one-off override, use `copilot --effort <level>`; `gg` arguments are a title, not CLI flags.
 
 Open a new shell after installation, or reload both launchers in the current shell:
 
@@ -76,7 +76,7 @@ source ~/.oh-my-zsh/custom/gg.zsh
 
 Remove any later `alias copilot=...` from `~/.zshrc`; it would override the managed alias after oh-my-zsh loads. In particular, the old tools-and-paths-only alias omits URL permissions and bypasses the terminal wrapper and update cleanup. The installer does not edit `~/.zshrc`.
 
-`gg` sends OSC title codes to SonicTerm. It checks RMUX first and runs `rmux rename-window`; inside native tmux it uses `tmux-store` to rename the current window on the current socket. It does not use a global tmux shim or the WezTerm CLI.
+`gg` sends OSC title codes to SonicTerm. Inside RMUX, it also runs `rmux rename-window`. It does not call tmux or the WezTerm CLI.
 
 ## Status line
 
@@ -89,6 +89,8 @@ The Copilot status line shares the five-line layout and locally generated Apollo
 5. repo, branch, diff, stash, worktree
 
 It reads session JSON with one `jq` call. Both provider status scripts source the same generated Apollo color include and fall back to readable uncolored output when it is absent. Git data is cached for five seconds per working directory. GitHub auth data is cached for five minutes.
+
+Skills and Agents count user and project files plus the skills and agents of each enabled plugin. The script reads `installedPlugins[]` (`cache_path`, `enabled`) from `~/.copilot/config.json`, skipping its `//` comment lines, and counts `skills/*/SKILL.md` and `agents/*.md` there. The plugin counts are cached until that file changes.
 
 Copilot uses one extra color role from that shared include. Model, Effort, Path, and Branch print their values in the bright foreground role, so the identity of the session stands out from ordinary values. Their labels keep accent roles: Model is yellow, Path is aqua, Run is purple. Ordinary segment separators and the context capacity suffix use the dim foreground role rather than the plain dim attribute. The live-subagent rows and their separator are unchanged. Claude's status line does not use the bright role, so the shared generator does not change it.
 
@@ -140,6 +142,16 @@ wakatime/copilot-cli-wakatime
 It uses the API key from `~/.wakatime.cfg`. The plugin manages its own WakaTime CLI.
 
 The installer removes the old WakaTime MCP, old Homebrew `wakatime-cli`, and old third-party npm plugin when found.
+
+## Feature-Crew
+
+`install.sh` adds the Feature-Crew marketplace and installs or updates its plugin:
+
+```text
+feature-crew@feature-crew  (marketplace D0n9X1n/feature-crew)
+```
+
+`config/copilot/settings.json` declares the marketplace in `extraKnownMarketplaces`, so later runs update it instead of re-adding it; re-adding would replace the settings link with a plain file. The same step runs for Claude Code. Skills keep their `/fc-*` names; agents register as `feature-crew:fc-*`.
 
 ## Check
 

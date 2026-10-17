@@ -52,8 +52,6 @@ The manifest check excludes SonicTerm `*.save.lock` runtime files. Leave these i
 | `config/git/ignore` | `~/.config/git/ignore` |
 | `config/rmux/rmux.conf` | `~/.rmux.conf` |
 | `config/tmux/tmux.conf` | `~/.tmux.conf` |
-| `config/legacy/tmux/tmux.conf` | `~/.config/dot-configs-legacy/tmux.conf` (optional legacy profile) |
-| `config/legacy/wezterm/wezterm.lua` | `~/.wezterm.lua` (fork compatibility) |
 | `config/sonicterm/**.toml` | matching files under `~/.sonicterm/` |
 | `config/zsh/**` | matching files under `~/.oh-my-zsh/custom/` |
 | `config/zsh/zz-tmux.zsh` | `~/.oh-my-zsh/custom/zz-tmux.zsh` |
@@ -65,9 +63,6 @@ The manifest check excludes SonicTerm `*.save.lock` runtime files. Leave these i
 | `scripts/copilot/cleanup-legacy.sh` | `~/.copilot/cleanup-legacy.sh` |
 | `scripts/rmux/rmux-store` | `~/.local/bin/rmux-store` |
 | `scripts/rmux/store.py` | `~/.local/lib/rmux-store/store.py` |
-| `scripts/claude/session-cleanup.sh` | `~/.claude/session-cleanup.sh` |
-| `scripts/claude/playwright-mcp.sh` | `~/.claude/playwright-mcp.sh` |
-| `scripts/claude/playwright-mcp-proxy.js` | `~/.claude/playwright-mcp-proxy.js` |
 | `scripts/tmux/tmux-store` | `~/.local/bin/tmux-store` |
 | `scripts/tmux/store.py` | `~/.local/lib/tmux-store/store.py` |
 | `scripts/mux/workspace.py` | `~/.local/lib/mux/workspace.py` |
@@ -76,7 +71,7 @@ The manifest rejects archived sources. Wiki pages are never installed.
 
 ## External theme assets
 
-Upstream Apollo releases remain checksum-pinned by `scripts/apollo-releases.tsv`. This fork stores Catppuccin palette and adapter inputs under `scripts/theme/`; `scripts/catppuccin-theme.sh` applies them while `install.sh` builds the same verified local set under `~/.local/share/dot-configs/apollo/` and links SonicTerm, RMUX, native tmux, eza, and Claude to it.
+Apollo theme files are not stored in Git or listed as manifest sources. `scripts/apollo-releases.tsv` pins exact upstream tags and SHA-256 values. `install.sh` verifies those files, builds a complete local set under `~/.local/share/dot-configs/apollo/`, and links the active SonicTerm, RMUX, native tmux, eza, and Claude theme paths to that set.
 
 Generated status-line, shell-prompt, and Claude theme files are local runtime state derived from the verified canonical palette. A failed download or checksum does not replace the active set. See [Apollo theme](Apollo-Theme).
 
@@ -167,11 +162,20 @@ Local state is not the same as a user global. `~/.claude/CLAUDE.md` and `~/.copi
 
 ## Retired links
 
-Native tmux is active again through `config/tmux/tmux.conf` and `~/.tmux.conf`. It does not restore the old TPM setup. Existing plugins, resurrect files, and tmux backups stay untouched. The former fork profile remains under `config/legacy/tmux/`, linked to `~/.config/dot-configs-legacy/tmux.conf` for explicit use only. See [Tmux](Tmux).
+WezTerm stays retired. The installer removes `~/.wezterm.lua` and the retired SonicTerm `wezterm.toml` only when they still point to this repo's exact old managed paths. User-owned files and links stay. Manually installed editor themes are never removed.
 
-This fork keeps WezTerm compatibility under `config/legacy/wezterm/` and links it to `~/.wezterm.lua`. SonicTerm and native tmux are the primary macOS stack. The installer removes only the retired SonicTerm `wezterm.toml` link when it points to this repo's exact old source; user-owned files and foreign links stay.
+Native tmux is active again through `config/tmux/tmux.conf` and `~/.tmux.conf`. It does not restore the old TPM setup. Existing plugins, resurrect files, and tmux backups stay untouched. See [Tmux](Tmux).
 
-The duplicate `~/.copilot/AGENTS.md` link is also removed only when it points to this repo's current or former managed source. User files and foreign links stay. New managed files still follow the current manifest rules.
+The duplicate `~/.copilot/AGENTS.md` link is also removed only when it points to this repo's current or former managed source. User files and foreign links stay.
+
+The old tmux profile and retired WezTerm config remain in Git history. Inspect the v2.4.0 copies with:
+
+```sh
+git show v2.4.0:archive/tmux/.tmux.conf
+git show v2.4.0:archive/wezterm/wezterm.lua
+```
+
+These are reference copies, not active config. Any future managed file must follow the current manifest rules.
 
 ## Apply and check
 
@@ -185,11 +189,11 @@ scripts/check.sh all
 Then check the main links:
 
 ```sh
-ls -l ~/.rmux.conf ~/.tmux.conf ~/.wezterm.lua ~/.claude/settings.json \
-  ~/.copilot/settings.json ~/.copilot-relay/config.yaml ~/.sonicterm/sonicterm.toml
+ls -l ~/.rmux.conf ~/.tmux.conf ~/.claude/settings.json ~/.copilot/settings.json \
+  ~/.copilot-relay/config.yaml ~/.sonicterm/sonicterm.toml
 ls -l ~/.oh-my-zsh/custom/zz-tmux.zsh ~/.local/bin/tmux-store \
   ~/.local/lib/tmux-store/store.py ~/.local/lib/mux/workspace.py \
-  ~/.config/tmux-apollo-theme/apollo.tmux ~/.config/dot-configs-legacy/tmux.conf
+  ~/.config/tmux-apollo-theme/apollo.tmux
 ```
 
 Installation never reloads or stops a live tmux or RMUX server. New servers read the installed config. Applying it to an existing server is an explicit action; see [Tmux](Tmux). Never run `ts` or `rs` automatically.

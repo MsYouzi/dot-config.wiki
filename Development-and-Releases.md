@@ -43,9 +43,9 @@ Keep the same five-line shape, palette, and per-directory Git cache. Keep the pr
 Keep these model routes:
 
 - Opus names route through `opusModel` and stay native.
-- Native Sonnet and Haiku client names route through `gptModel` to `gpt-6-astra`.
+- Every other Claude slot calls `gpt-6-astra[1m]` and routes through `gptModel`.
 
-Never point Opus at GPT or replace native Claude client ids with GPT ids. Keep managed effort at `max` and native subagent admission at `20`.
+Never point Opus at GPT.
 
 For any user-visible or behavior change, update the matching English and Chinese Wiki pages in the same change. Keep the root README short.
 
@@ -72,7 +72,7 @@ scripts/check.sh rmux
 scripts/check.sh tmux
 ```
 
-`models` asserts the tracked model selectors: native client ids in Claude settings and launcher wrappers, Copilot's own GPT-6 Astra settings, max effort, and the relay's separate Opus route. `mcp` checks the isolated Playwright launcher and confirms there is no duplicate GitHub entry or PAT template. `smoke` also runs the cleanup isolation/lifecycle and nonblocking Playwright proxy tests.
+`models` asserts the tracked model selectors: native Opus 5.5 as the Claude default and in the launcher wrappers, `gpt-6-astra[1m]` for every other Claude slot, the two picker rows, Copilot's own GPT-6 Astra settings, and the relay's separate Opus route. `mcp` checks shared MCP defaults: Playwright remains configured, with no duplicate GitHub entry or PAT template.
 
 The status-line layout, cache, and generated palette are shared by both providers, so a change to either script or to the generator is checked by `apollo` and `smoke` together. Provider-specific emphasis still differs: Copilot uses the bright foreground role and keeps the live-subagent rows, Claude does neither. Keep Claude's output unchanged when editing the shared generator.
 
