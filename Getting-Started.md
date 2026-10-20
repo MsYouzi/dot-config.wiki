@@ -12,11 +12,11 @@ cd ~/Public/dot-configs
 ./install.sh
 ```
 
-The script can install Homebrew, native tmux, Claude Code, Copilot CLI, copilot-relay, shell tools, fonts, and oh-my-zsh. It downloads and verifies the pinned theme inputs, applies the Catppuccin adapters, then links the files listed in `config/manifest.tsv`.
+The script can install Homebrew, native tmux, Claude Code, Copilot CLI, copilot-relay, shell tools, fonts, and oh-my-zsh. It downloads and verifies the pinned Apollo theme releases, builds local adapters, then links the files listed in `config/manifest.tsv`.
 
-Native tmux and RMUX run side by side with the same Catppuccin palette and status style. They have separate sessions and state. The native profile targets tmux 3.7, already installed on this Mac.
+Native tmux and RMUX run side by side with the same Apollo theme and status style. They have separate sessions and state. The native profile targets tmux 3.7, already installed on this Mac.
 
-The first theme-bundle install needs network access. Later runs can reuse the verified local bundle under `~/.local/share/dot-configs/apollo/`.
+The first Apollo install needs network access. Later runs can reuse the verified local bundle under `~/.local/share/dot-configs/apollo/`.
 
 The full log is here:
 
@@ -87,8 +87,18 @@ See [Tmux](Tmux), the [native tmux keymap](Tmux-Keymap), [RMUX](RMUX), and the [
 ## Update
 
 ```sh
+uu
+```
+
+`uu` fast-forwards this checkout to its upstream branch, then runs `./install.sh`. It works from any folder, on Apple silicon and Intel Macs. Options pass through to `install.sh`, for example `SKIP_BREW=1 uu`. It stops without changes when the checkout has uncommitted changes, a detached HEAD, no upstream, or local commits that cannot fast-forward. Set `DOT_CONFIGS_DIR` to use another checkout. Open a new terminal tab afterwards to load updated shell files.
+
+To add your own files without merge conflicts, see [Customization](Customization).
+
+Before `uu` is installed, update by hand:
+
+```sh
 cd ~/Public/dot-configs
-git pull
+git pull --ff-only
 ./install.sh
 ```
 

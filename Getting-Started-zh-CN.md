@@ -12,11 +12,11 @@ cd ~/Public/dot-configs
 ./install.sh
 ```
 
-脚本可以安装 Homebrew、原生 tmux、Claude Code、Copilot CLI、copilot-relay、shell 工具、字体和 oh-my-zsh。它会下载并验证固定的主题输入，应用 Catppuccin adapters，然后链接 `config/manifest.tsv` 中列出的文件。
+脚本可以安装 Homebrew、原生 tmux、Claude Code、Copilot CLI、copilot-relay、shell 工具、字体和 oh-my-zsh。它会下载并验证固定的 Apollo theme releases，构建本机 adapters，然后链接 `config/manifest.tsv` 中列出的文件。
 
-原生 tmux 和 RMUX 并存，使用相同的 Catppuccin 配色和状态栏样式。会话与状态各自独立。原生配置面向 tmux 3.7，本机已经安装。
+原生 tmux 和 RMUX 并存，使用相同的 Apollo 主题和状态栏样式。会话与状态各自独立。原生配置面向 tmux 3.7，本机已经安装。
 
-第一次主题 bundle 安装需要网络。以后可以复用 `~/.local/share/dot-configs/apollo/` 下已验证的本机 bundle。
+第一次 Apollo 安装需要网络。以后可以复用 `~/.local/share/dot-configs/apollo/` 下已验证的本机 bundle。
 
 完整日志在这里：
 
@@ -87,8 +87,18 @@ gg my-project    # 启动 Copilot CLI 并设置窗口标题
 ## 更新
 
 ```sh
+uu
+```
+
+`uu` 把本检出 fast-forward 到它的 upstream 分支，然后运行 `./install.sh`。它可在任意目录运行，支持 Apple silicon 和 Intel Mac。参数会传给 `install.sh`，例如 `SKIP_BREW=1 uu`。检出有未提交修改、处于 detached HEAD、没有 upstream，或本地提交无法 fast-forward 时，它不做任何修改并停止。设置 `DOT_CONFIGS_DIR` 可以使用其他检出。完成后打开新的终端标签页，以加载更新后的 shell 文件。
+
+要添加自己的文件且不产生合并冲突，请看 [自定义](Customization-zh-CN)。
+
+安装 `uu` 之前，手动更新：
+
+```sh
 cd ~/Public/dot-configs
-git pull
+git pull --ff-only
 ./install.sh
 ```
 

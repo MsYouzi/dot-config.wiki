@@ -10,6 +10,7 @@ This page explains where files live and how `install.sh` moves them into your ho
 config/   config used now
 scripts/  code that runs and external release pins
 wiki/     full help
+local/    your own files; upstream never tracks it
 ```
 
 These files stay at fixed paths because tools look for them there:
@@ -71,7 +72,7 @@ The manifest rejects archived sources. Wiki pages are never installed.
 
 ## External theme assets
 
-Upstream Apollo releases remain checksum-pinned by `scripts/apollo-releases.tsv`. Catppuccin palette and adapter inputs live under `scripts/theme/`; `scripts/catppuccin-theme.sh` applies them while `install.sh` builds the verified local set under `~/.local/share/dot-configs/apollo/` and links SonicTerm, RMUX, native tmux, eza, and Claude to it.
+Apollo theme files are not stored in Git or listed as manifest sources. `scripts/apollo-releases.tsv` pins exact upstream tags and SHA-256 values. `install.sh` verifies those files, builds a complete local set under `~/.local/share/dot-configs/apollo/`, and links the active SonicTerm, RMUX, native tmux, eza, and Claude theme paths to that set.
 
 Generated status-line, shell-prompt, and Claude theme files are local runtime state derived from the verified canonical palette. A failed download or checksum does not replace the active set. See [Apollo theme](Apollo-Theme).
 
@@ -105,6 +106,8 @@ To add a managed file:
 6. Check the link or rendered file.
 
 A second install should make no unwanted change.
+
+For files only you use, do not edit the upstream manifest. Put them under `local/`; see [Customization](Customization).
 
 ## Installer switches
 
