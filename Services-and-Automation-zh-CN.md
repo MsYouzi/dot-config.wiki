@@ -16,8 +16,8 @@ Copilot 使用内置 GitHub 集成；Claude 使用已认证的 `gh`。不需要�
 - npm 中的 Copilot CLI 和 copilot-relay
 - oh-my-zsh
 - `eza`、`jq`、`neovim` 和 autojump 等 shell 工具
-- Recursive 和 Nerd 字体
-- MOSconfig release 中的 RecMono Baker 与 St.Helens 字体
+- Nerd Font 符号与 Noto Color Emoji
+- [m-fonts](https://github.com/D0n9X1n/m-fonts) release 中的 Rec Mono St.Helens 与 Rec Sans Mt.Baker；安装器会移除已停用的 `font-recursive` cask 与 `RecMonoBaker-*` 字体
 - SonicTerm、RMUX、原生 tmux 和 eza 的固定 Apollo theme releases
 - Claude、两个状态栏和 shell prompt 的本机 Apollo adapters
 
@@ -89,6 +89,16 @@ npx copilot-relay auth
 ```
 
 认证和日志保留在本机 `~/.copilot-relay/` 中。
+
+### Claude app
+
+Claude app（第三方模式，`~/Library/Application Support/Claude-3p/`）把 relay 用作网关，提供两个模型：Claude Opus 5.5（`claude-opus-5.5`）和 GPT-6 Astra，后者以路由名 `claude-sonnet-relay` 列出。app 会拒绝看起来属于其他厂商的模型名（例如 `gpt-6-astra`），并在关闭模型发现时标记 `sonnet` 这类纯别名，所以 GPT-6 Astra 使用这个 Claude 风格的路由名；relay 会把所有不含 "opus" 的名称发往 `gptModel`。
+
+这份配置不在本仓库中跟踪：它包含网关密钥和按机器生成的文件名。请改用 relay 的设置来恢复。先退出 app，因为它运行时会重写这些文件：
+
+```sh
+copilot-relay setup claude-code-app
+```
 
 ## launchd 文件
 

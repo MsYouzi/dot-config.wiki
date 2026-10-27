@@ -41,10 +41,11 @@ Types:
 | `link` | Make a symlink in `$HOME` |
 | `merge` | Merge safe shared data into a local file |
 | `render` | Fill a template and write a local file |
+| `firefox` | Make a symlink in each Firefox default profile; see [Firefox](Firefox) |
 
 The installer checks that every source exists, every destination is unique, and every source is under `config/` or `scripts/`.
 
-The manifest check excludes SonicTerm `*.save.lock` runtime files. Leave these ignored locks in place; never add them to the manifest or Git.
+The manifest check excludes SonicTerm `*.save.lock` runtime files and the `config/copilot/*.json.lock` files Copilot CLI writes beside a settings file it updates through the link. Leave these ignored locks in place; never add them to the manifest or Git.
 
 ## Active paths
 

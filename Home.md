@@ -27,6 +27,7 @@ The source is the flat `wiki/` folder. GitHub Actions publishes it to the GitHub
 - [Services and automation](Services-and-Automation) — installer jobs, relay health, MCP, WakaTime, and cache cleanup.
 - [Development and releases](Development-and-Releases) — checks, Wiki publish, issues, tags, and releases.
 - [Apollo theme](Apollo-Theme) — pinned upstream releases and local runtime adapters.
+- [Firefox](Firefox) — managed `user.js` prefs and the oh-my-firefox theme, kept current by `uu`.
 
 ## Main folders
 
