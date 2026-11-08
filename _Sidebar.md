@@ -15,6 +15,7 @@
 - [Development and releases](Development-and-Releases)
 - [Apollo theme](Apollo-Theme)
 - [Firefox](Firefox)
+- [Editors](Editors)
 
 ## 简体中文
 
@@ -33,3 +34,4 @@
 - [开发与发布](Development-and-Releases-zh-CN)
 - [Apollo 主题](Apollo-Theme-zh-CN)
 - [Firefox](Firefox-zh-CN)
+- [编辑器](Editors-zh-CN)

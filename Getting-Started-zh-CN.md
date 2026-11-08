@@ -90,7 +90,7 @@ gg my-project    # 启动 Copilot CLI 并设置窗口标题
 uu
 ```
 
-`uu` 把本检出 fast-forward 到它的 upstream 分支，然后运行 `./install.sh`。它可在任意目录运行，支持 Apple silicon 和 Intel Mac。参数会传给 `install.sh`，例如 `SKIP_BREW=1 uu`。检出有未提交修改、处于 detached HEAD、没有 upstream，或本地提交无法 fast-forward 时，它不做任何修改并停止。设置 `DOT_CONFIGS_DIR` 可以使用其他检出。当 `main` 跟踪上游且 `origin` 是你的 fork 时，`uu` 还会以非强制方式把更新 push 到 fork，让两者保持一致。完成后打开新的终端标签页，以加载更新后的 shell 文件。
+`uu` 把本检出 fast-forward 到它的 upstream 分支，然后运行 `./install.sh`。它可在任意目录运行，支持 Apple silicon 和 Intel Mac。参数会传给 `install.sh`。`uu --all` 还会配置 Firefox，普通的 `uu` 会跳过它；见 [Firefox](Firefox-zh-CN)。环境变量同样可用，例如 `SKIP_BREW=1 uu`。检出有未提交修改、处于 detached HEAD、没有 upstream，或本地提交无法 fast-forward 时，它不做任何修改并停止。设置 `DOT_CONFIGS_DIR` 可以使用其他检出。当 `main` 跟踪上游且 `origin` 是你的 fork 时，`uu` 还会以非强制方式把更新 push 到 fork，让两者保持一致。完成后打开新的终端标签页，以加载更新后的 shell 文件。
 
 要添加自己的文件且不产生合并冲突，请看 [自定义](Customization-zh-CN)。
 
@@ -102,7 +102,7 @@ git pull --ff-only
 ./install.sh
 ```
 
-安装器是幂等的。正确链接不会改变。不同的文件或链接会先备份，再被替换。原生 tmux 迁移会保留全部已有 tmux 备份。
+安装器是幂等的。正确链接不会改变。不同的文件或链接会被直接替换，不保留备份；旧的安装器备份也会被删除。请在本仓库中修改受管配置，而不是在安装后的路径上修改。
 
 安装器不会重载或停止运行中的 tmux 或 RMUX 服务器。新服务器使用已安装配置；只有自行决定时才重载已有服务器，请看 [Tmux](Tmux-zh-CN)。修改受管配置后，运行 `scripts/check.sh all`；release pins 有变化时还需运行 `scripts/check.sh apollo-online`，然后运行两次 `./install.sh`。
 

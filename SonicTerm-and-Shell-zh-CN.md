@@ -29,7 +29,7 @@ config/sonicterm/keymaps/*.toml
 | 字重缩放 | 1 |
 | 行高 | 1.1 |
 | 新窗口网格 | 80 × 40 |
-| 顶部 / 底部留白 | 0 / 2 逻辑像素 |
+| 顶部 / 底部留白 | 0 / 0 逻辑像素 |
 | 标签宽度 | 240 到 320 逻辑像素；标签栏有空间时，每个标签页在此范围内按标题定宽 |
 | Scrollback | 1000 行 |
 | 数字键盘模式 | `numeric`：传统输入使用普通数字、运算符和回车；Kitty 协议保持不变 |
@@ -41,7 +41,7 @@ config/sonicterm/keymaps/*.toml
 
 修改配置后，在 SonicTerm command palette 中使用 **Reload Config**（`Cmd+Shift+R`）。有些原生窗口修改可能需要重启。
 
-顶部留白为 0，底部留白为 2 逻辑像素。终端只能显示完整文字行，因此仍可能留下不足一行的空隙，其大小取决于窗口高度。`panel_padding` 只影响弹出面板，不影响这里的空隙。
+顶部和底部留白都为 0。终端只能显示完整文字行，因此仍可能留下不足一行的空隙，其大小取决于窗口高度。`panel_padding` 只影响弹出面板，不影响这里的空隙。
 
 `tab_min_width` 需要按标题定宽标签页的 SonicTerm 版本。更早的版本会忽略它，并平分标签栏，每个标签页最宽为 `tab_max_width`。
 
@@ -80,7 +80,8 @@ RMUX 配置会明确保留条件式鼠标 bindings。Copilot 等支持鼠标的�
 | `cc.zsh` | 带标题的 Claude 启动器 |
 | `copilot.zsh` | allow-all Copilot alias、真彩色 wrapper 和清理 |
 | `gg.zsh` | 带标题、allow-all 的 Copilot 启动器 |
-| `uu.zsh` | `uu`：fast-forward 本检出，push 到 fork 镜像，然后运行 `install.sh` |
+| `nv.zsh` | `nv`：在同一个 Neovide 窗口中打开文件；见[编辑器](Editors-zh-CN) |
+| `uu.zsh` | `uu`：fast-forward 本检出，push 到 fork 镜像，然后运行 `install.sh`；它也会更新各个 CLI 及其 plugin；`uu --all` 还会配置 Firefox |
 | `zz-rmux.zsh` | RMUX 助手和共享安全分离分派器；较晚加载 |
 | `zz-tmux.zsh` | 原生 tmux 会话助手和交互式 `tr` 分派 |
 | `zzz-local-*.zsh` | 你自己的 `local/zsh/*.zsh` 文件；最后加载。请看 [自定义](Customization-zh-CN) |

@@ -21,6 +21,7 @@ The source is the flat `wiki/` folder. GitHub Actions publishes it to the GitHub
 - [Tmux](Tmux) — native tmux beside RMUX, with the same Apollo style and separate sessions.
 - [Tmux keymap](Tmux-Keymap) — native tmux bindings and prompt behavior.
 - [SonicTerm and shell](SonicTerm-and-Shell) — terminal files, zsh helpers, and launch wrappers.
+- [Editors](Editors) — Zed and Neovide settings, and `nv` to open files in Neovide.
 
 ## Work
 

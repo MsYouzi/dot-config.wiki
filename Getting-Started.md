@@ -90,7 +90,7 @@ See [Tmux](Tmux), the [native tmux keymap](Tmux-Keymap), [RMUX](RMUX), and the [
 uu
 ```
 
-`uu` fast-forwards this checkout to its upstream branch, then runs `./install.sh`. It works from any folder, on Apple silicon and Intel Macs. Options pass through to `install.sh`, for example `SKIP_BREW=1 uu`. It stops without changes when the checkout has uncommitted changes, a detached HEAD, no upstream, or local commits that cannot fast-forward. Set `DOT_CONFIGS_DIR` to use another checkout. When `main` tracks upstream and `origin` is your fork, `uu` also pushes the update to the fork without forcing, so both stay equal. Open a new terminal tab afterwards to load updated shell files.
+`uu` fast-forwards this checkout to its upstream branch, then runs `./install.sh`. It works from any folder, on Apple silicon and Intel Macs. Options pass through to `install.sh`. `uu --all` also sets up Firefox, which a plain `uu` skips; see [Firefox](Firefox). Environment settings work too, for example `SKIP_BREW=1 uu`. It stops without changes when the checkout has uncommitted changes, a detached HEAD, no upstream, or local commits that cannot fast-forward. Set `DOT_CONFIGS_DIR` to use another checkout. When `main` tracks upstream and `origin` is your fork, `uu` also pushes the update to the fork without forcing, so both stay equal. Open a new terminal tab afterwards to load updated shell files.
 
 To add your own files without merge conflicts, see [Customization](Customization).
 
@@ -102,7 +102,7 @@ git pull --ff-only
 ./install.sh
 ```
 
-The installer is idempotent. It keeps correct links. It backs up a different file or link before replacing it. Native tmux migration preserves all earlier tmux backups.
+The installer is idempotent. It keeps correct links. It replaces a different file or link without keeping a backup, and removes old installer backups. Edit managed config in this repo, not at the installed path.
 
 The installer does not reload or stop live tmux or RMUX servers. New servers use the installed config. Reload an existing server only when you choose; see [Tmux](Tmux). After changing tracked config, run `scripts/check.sh all`, run `scripts/check.sh apollo-online` if release pins changed, then run `./install.sh` twice.
 

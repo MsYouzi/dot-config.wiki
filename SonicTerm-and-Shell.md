@@ -29,7 +29,7 @@ The tracked config uses:
 | Font weight scale | 1 |
 | Line height | 1.1 |
 | New window grid | 80 × 40 |
-| Top / bottom padding | 0 / 2 logical pixels |
+| Top / bottom padding | 0 / 0 logical pixels |
 | Tab width | 240 to 320 logical pixels; while the tab bar has room, each tab sizes to its title in that range |
 | Scrollback | 1000 lines |
 | Keypad mode | `numeric`: ordinary digits, operators, and Enter in legacy input; Kitty protocol unchanged |
@@ -41,7 +41,7 @@ The tracked config uses:
 
 Use **Reload Config** from the SonicTerm command palette (`Cmd+Shift+R`) after a config change. Some native window changes may need a restart.
 
-Top padding is 0 and bottom padding is 2 logical pixels. A partial-row gap may remain because the terminal uses whole text rows; its size depends on the window height. `panel_padding` affects popup panels, not this gap.
+Top and bottom padding are both 0. A partial-row gap may remain because the terminal uses whole text rows; its size depends on the window height. `panel_padding` affects popup panels, not this gap.
 
 `tab_min_width` needs a SonicTerm build that sizes tabs to their titles. Earlier builds ignore it and share the tab bar evenly, up to `tab_max_width` per tab.
 
@@ -80,7 +80,8 @@ Files under `config/zsh/` install into `~/.oh-my-zsh/custom/`. Oh-my-zsh loads t
 | `cc.zsh` | titled Claude launch |
 | `copilot.zsh` | allow-all Copilot alias, true-color wrapper, and cleanup |
 | `gg.zsh` | titled, allow-all Copilot launch |
-| `uu.zsh` | `uu`: fast-forward this checkout, push it to a fork mirror, then run `install.sh` |
+| `nv.zsh` | `nv`: open files in one Neovide window; see [Editors](Editors) |
+| `uu.zsh` | `uu`: fast-forward this checkout, push it to a fork mirror, then run `install.sh`, which also updates the CLIs and their plugins; `uu --all` also sets up Firefox |
 | `zz-rmux.zsh` | RMUX helpers and the shared safe-detach dispatcher; loads late |
 | `zz-tmux.zsh` | Native tmux session helpers and interactive `tr` dispatch |
 | `zzz-local-*.zsh` | Your own `local/zsh/*.zsh` files; load last. See [Customization](Customization) |

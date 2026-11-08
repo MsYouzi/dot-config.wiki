@@ -76,7 +76,7 @@ source ~/.oh-my-zsh/custom/gg.zsh
 
 Remove any later `alias copilot=...` from `~/.zshrc`; it would override the managed alias after oh-my-zsh loads. In particular, the old tools-and-paths-only alias omits URL permissions and bypasses the terminal wrapper and update cleanup. The installer does not edit `~/.zshrc`.
 
-`gg` sends OSC title codes to SonicTerm. Inside RMUX, it also runs `rmux rename-window`. It does not call tmux or the WezTerm CLI.
+`gg` sends OSC title codes to SonicTerm. Inside RMUX, it also runs `rmux rename-window`. It does not call tmux.
 
 ## Status line
 
@@ -152,6 +152,16 @@ feature-crew@feature-crew  (marketplace D0n9X1n/feature-crew)
 ```
 
 `config/copilot/settings.json` declares the marketplace in `extraKnownMarketplaces`, so later runs update it instead of re-adding it; re-adding would replace the settings link with a plain file. The same step runs for Claude Code. Skills keep their `/fc-*` names; agents register as `feature-crew:fc-*`.
+
+## mux-agents
+
+`install.sh` adds the mux-agents marketplace and installs or updates its plugin:
+
+```text
+mux-agents@mux-agents  (marketplace D0n9X1n/mux-agents)
+```
+
+The plugin starts Copilot CLI and Claude Code helper agents in tmux or RMUX panes and shows them in a side bar. Start Copilot inside tmux 3.2+ or RMUX 0.10+ to use it. `config/copilot/settings.json` declares the marketplace too, so later runs update it instead of re-adding it. The same step runs for Claude Code.
 
 ## Check
 
