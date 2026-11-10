@@ -29,6 +29,7 @@ The source is the flat `wiki/` folder. GitHub Actions publishes it to the GitHub
 - [Development and releases](Development-and-Releases) — checks, Wiki publish, issues, tags, and releases.
 - [Apollo theme](Apollo-Theme) — pinned upstream releases and local runtime adapters.
 - [Firefox](Firefox) — managed `user.js` prefs and the oh-my-firefox theme, kept current by `uu`.
+- [Herdr](Herdr) — the Apollo Herdr layout from the herdr-config submodule, agent hooks, and the Dock icon.
 
 ## Main folders
 
