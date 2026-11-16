@@ -29,7 +29,7 @@ The source is the flat `wiki/` folder. GitHub Actions publishes it to the GitHub
 - [Development and releases](Development-and-Releases) — checks, Wiki publish, issues, tags, and releases.
 - [Apollo theme](Apollo-Theme) — pinned upstream releases and local runtime adapters.
 - [Firefox](Firefox) — managed `user.js` prefs and the oh-my-firefox theme, kept current by `uu`.
-- [Herdr](Herdr) — the Apollo Herdr layout from the herdr-config submodule, agent hooks, and the Dock icon.
+- [Herdr](Herdr) — the Apollo layout for Apollo.app (which replaced Herdr.app) from the herdr-config submodule, agent hooks, and the Dock icon.
 
 ## Main folders
 
@@ -45,7 +45,7 @@ The source is the flat `wiki/` folder. GitHub Actions publishes it to the GitHub
 ## Quick start
 
 ```sh
-git clone git@github.com:D0n9X1n/dot-config.git ~/Public/dot-configs
+git clone git@github.com:MOSconfig/dot-config.git ~/Public/dot-configs
 cd ~/Public/dot-configs
 ./install.sh
 npx copilot-relay auth

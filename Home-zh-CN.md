@@ -29,7 +29,7 @@
 - [开发与发布](Development-and-Releases-zh-CN) — 检查、Wiki 发布、issues、tags 和 releases。
 - [Apollo 主题](Apollo-Theme-zh-CN) — 固定的上游 release 和本机运行 adapters。
 - [Firefox](Firefox-zh-CN) — 受管的 `user.js` 设置和 oh-my-firefox 主题，由 `uu` 保持最新。
-- [Herdr](Herdr-zh-CN) — 来自 herdr-config 子模块的 Apollo Herdr 布局、agent hook 和程序坞图标。
+- [Herdr](Herdr-zh-CN) — 来自 herdr-config 子模块、供 Apollo.app（已取代 Herdr.app）使用的 Apollo 布局、agent hook 和程序坞图标。
 
 ## 主要文件夹
 
@@ -45,7 +45,7 @@
 ## 快速开始
 
 ```sh
-git clone git@github.com:D0n9X1n/dot-config.git ~/Public/dot-configs
+git clone git@github.com:MOSconfig/dot-config.git ~/Public/dot-configs
 cd ~/Public/dot-configs
 ./install.sh
 npx copilot-relay auth

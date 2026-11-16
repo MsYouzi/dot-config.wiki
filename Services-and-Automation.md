@@ -35,9 +35,9 @@ The install log is `~/Library/Logs/dot-configs-install.log`.
 
 ## Apollo release bundle
 
-`scripts/apollo-releases.tsv` pins exact upstream tags and SHA-256 values. The installer reuses verified local blobs, builds all files under one bundle hash derived from the release lock and adapter code, and changes the `current` symlink only after the complete set validates. A second install uses the existing bundle without downloading or rewriting it.
+`scripts/apollo-releases.tsv` pins exact upstream release tags. The installer caches each download by repository, tag, and artifact with the SHA-256 it had when downloaded, reuses it only while it still matches, builds all files under one bundle hash derived from the release lock and adapter code, and changes the `current` symlink only after the complete set validates. A second install uses the existing bundle without downloading or rewriting it. Each install keeps only the active set and the lock's cached releases; older sets and downloads are removed.
 
-A first install needs network access. Later installs work offline while the pinned blobs remain under `~/.local/share/dot-configs/apollo/`. A failed download or checksum keeps the previous bundle active. See [Apollo theme](Apollo-Theme).
+A first install needs network access. Later installs work offline while the pinned blobs remain under `~/.local/share/dot-configs/apollo/`. A failed download, or a cached file that changed on disk and cannot be fetched again, keeps the previous bundle active. See [Apollo theme](Apollo-Theme).
 
 ## Multiplexer lifetime
 
@@ -70,7 +70,7 @@ upstreamTimeoutSeconds: 900
 gptModel: gpt-6-astra
 opusModel: claude-opus-5.5
 claudeUpstreamApi: chat-completions
-codexSetup: true
+codexSetup: false
 ```
 
 `opusModel` uses the canonical upstream ID without `[1m]`. Claude starts with native `claude-opus-5-5[1m]` and routes to Opus 5.5. Sonnet, Haiku, and small-fast call `gpt-6-astra[1m]` directly, and the blank WebSearch backend uses Astra. See [Claude Code](Claude-Code) for the Opus tool-selection limit.
@@ -79,7 +79,7 @@ codexSetup: true
 
 Tab completes copilot-relay commands, flags, and configured models in zsh; see [SonicTerm and shell](SonicTerm-and-Shell). `install.sh`, and so `uu`, keeps the relay at the latest npm version.
 
-`codexSetup: true` lets the relay update Codex's `config.toml` and model list on start, when Codex is installed. `claudeSetup: false` stops the relay from rewriting the linked Claude settings. The relay's `thinkEffort` fallback and Claude's saved Opus preference, launchers, and status-line fallback use `high`. Explicit client effort still takes precedence. Copilot CLI and `gg` retain their separate Astra/`high` defaults. Model routes and relay effort hot-reload without a restart; existing shells need their Claude launchers reloaded or a new shell. `upstreamTimeoutSeconds: 900` allows up to fifteen minutes for a single Claude request's upstream Copilot calls.
+Codex is not used. `codexSetup: false` stops the relay from editing `~/.codex`. Keep the key: the relay writes a missing key back with its default, `true`. `claudeSetup: false` stops the relay from rewriting the linked Claude settings. The relay's `thinkEffort` fallback and Claude's saved Opus preference, launchers, and status-line fallback use `high`. Explicit client effort still takes precedence. Copilot CLI and `gg` retain their separate Astra/`high` defaults. Model routes and relay effort hot-reload without a restart; existing shells need their Claude launchers reloaded or a new shell. `upstreamTimeoutSeconds: 900` allows up to fifteen minutes for a single Claude request's upstream Copilot calls.
 
 Login once:
 
@@ -233,23 +233,6 @@ Signed app associations cover Adobe, Charles, AutoUpdate, the iStat installer, a
 Apply and rollback preserve blocked/allowed state. The tool does not reload services, reset the background-item database, or edit signed app bundles. Backups stay local under `~/.local/state/dot-configs/startup-names/`, never in the repository. Vendor updates may restore old names; review again before reapplying. Conflicting changes are refused, not silently overwritten. Verify actual attribution with `sfltool dumpbtm`; an overlay does not guarantee an immediate display change.
 
 Not every detail name should change: the iStat daemon and TeamViewer helpers already have meaningful grouped app associations. The Teams agent, CleanerOne `TCLoginItemHelper`, and Quick Look/Spotlight extensions use vendor-internal signed names. Map those names to their purpose rather than overwriting them.
-
-## harbor-client
-
-`uu` does not set a Mac up as a Harbor device; that is done inside the Harbor app (设置 › 一键配置本机). `config/harbor-client/settings.json` only keeps the harbor-client desktop app's model keys in step with this Mac's relay. Every `install.sh` run, and so every `uu`, merges these four keys into `~/Library/Application Support/harbor-client/settings.json`:
-
-| Key | Value | Why |
-|---|---|---|
-| `modelBase` | `http://127.0.0.1:4142` | the relay's `host` and `port`, the same address as Claude's `ANTHROPIC_BASE_URL` |
-| `model` | `claude-opus-5-5` | names with "opus" route to `opusModel`; the app takes no `[1m]` here |
-| `checkModel` | `gpt-6-astra` | the relay's `gptModel`; the app needs a checker from another family |
-| `investigateModel` | `claude-opus-5-5[1m]` | the app runs Claude Code with it, so it matches Claude's `ANTHROPIC_MODEL` |
-
-`scripts/check.sh harbor` checks these values against the relay config and Claude settings.
-
-Every other key stays as the app wrote it: `apiBase` (the private harbor server, set in the app), `claudePath`, `theme`, `crewBudgetUsd`, and any key a newer app adds. Tokens and keys live in the app's encrypted `secrets.bin`; the installer never reads it. The merge skips a Mac without the app's data folder, leaves a `settings.json` that is not a JSON object alone, and does not rewrite a file that already matches. It writes a temp file in the same folder and renames it over the old one.
-
-Quit harbor-client before `uu`, or restart it afterwards. The running app keeps its old host allowlist until it restarts, and saving its settings page while it still shows the old values writes them back. A model token saved for another model address is not sent to the relay; enter the relay token once in the app's settings after the address changes.
 
 ## MCP merge
 

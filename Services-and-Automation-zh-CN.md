@@ -35,9 +35,9 @@ SKIP_OH_MY_ZSH=1 ./install.sh
 
 ## Apollo release bundle
 
-`scripts/apollo-releases.tsv` 固定精确的上游 tag 和 SHA-256。安装器会复用已验证本机 blobs，在一个由 release lock 和 adapter code 派生的 bundle hash 下构建全部文件，并且只在完整 set 通过检查后切换 `current` symlink。第二次安装会直接使用已有 bundle，不下载或重写。
+`scripts/apollo-releases.tsv` 固定精确的上游 release tag。安装器按仓库、tag 和 artifact 缓存每次下载，并记录下载时的 SHA-256；只在文件仍与记录一致时复用，在一个由 release lock 和 adapter code 派生的 bundle hash 下构建全部文件，并且只在完整 set 通过检查后切换 `current` symlink。第二次安装会直接使用已有 bundle，不下载或重写。每次安装只保留生效的 set 和 lock 中的已缓存 release；旧 set 和旧下载会被删除。
 
-第一次安装需要网络。只要固定 blobs 仍位于 `~/.local/share/dot-configs/apollo/`，以后就能离线安装。下载失败或 checksum 不匹配时，旧 bundle 保持生效。请看 [Apollo 主题](Apollo-Theme-zh-CN)。
+第一次安装需要网络。只要固定 blobs 仍位于 `~/.local/share/dot-configs/apollo/`，以后就能离线安装。下载失败，或本机缓存文件被改动且无法重新下载时，旧 bundle 保持生效。请看 [Apollo 主题](Apollo-Theme-zh-CN)。
 
 ## 复用器生命周期
 
@@ -70,7 +70,7 @@ upstreamTimeoutSeconds: 900
 gptModel: gpt-6-astra
 opusModel: claude-opus-5.5
 claudeUpstreamApi: chat-completions
-codexSetup: true
+codexSetup: false
 ```
 
 `opusModel` 使用规范上游 ID，不加 `[1m]`。Claude 以原生 `claude-opus-5-5[1m]` 启动，路由到 Opus 5.5。Sonnet、Haiku 和 small-fast 直接调用 `gpt-6-astra[1m]`，空白 WebSearch 后端使用 Astra。Opus 工具选择限制见 [Claude Code](Claude-Code-zh-CN)。
@@ -79,7 +79,7 @@ codexSetup: true
 
 在 zsh 中，Tab 可补全 copilot-relay 的命令、参数和已配置模型；请看 [SonicTerm 与 Shell](SonicTerm-and-Shell-zh-CN)。`install.sh`（以及 `uu`）会把 relay 保持在 npm 最新版本。
 
-`codexSetup: true` 让 relay 在启动时更新 Codex 的 `config.toml` 和模型列表（已安装 Codex 时）。`claudeSetup: false` 会阻止 relay 重写链接的 Claude settings。Relay 的 `thinkEffort` 回退值与 Claude 保存的 Opus 偏好、启动器和状态栏回退值都使用 `high`；客户端显式指定的 effort 仍优先。Copilot CLI 和 `gg` 保留独立的 Astra/`high` 默认值。模型路由和 relay effort 会热重载，无需重启；已有 shell 需要重新加载 Claude 启动器或打开新 shell。`upstreamTimeoutSeconds: 900` 允许单个 Claude 请求的上游 Copilot 调用最多等待十五分钟。
+不再使用 Codex。`codexSetup: false` 阻止 relay 修改 `~/.codex`。请保留这个键：relay 会把缺失的键按默认值 `true` 写回。`claudeSetup: false` 会阻止 relay 重写链接的 Claude settings。Relay 的 `thinkEffort` 回退值与 Claude 保存的 Opus 偏好、启动器和状态栏回退值都使用 `high`；客户端显式指定的 effort 仍优先。Copilot CLI 和 `gg` 保留独立的 Astra/`high` 默认值。模型路由和 relay effort 会热重载，无需重启；已有 shell 需要重新加载 Claude 启动器或打开新 shell。`upstreamTimeoutSeconds: 900` 允许单个 Claude 请求的上游 Copilot 调用最多等待十五分钟。
 
 登录一次：
 
@@ -233,23 +233,6 @@ startup-item-names --rollback
 应用和回滚保留原有的阻止/允许状态。工具不会重新加载服务、重置后台项目数据库或编辑已签名的应用包。备份仅保存在本机 `~/.local/state/dot-configs/startup-names/`，永远不进入仓库。第三方更新可能恢复旧名称，重新应用前必须再次审查；遇到冲突会拒绝操作，而不是静默覆盖。用 `sfltool dumpbtm` 验证实际归属显示；覆盖层不保证显示立即改变。
 
 并非所有详细名称都应修改：iStat daemon 和 TeamViewer 辅助程序已经有清晰的应用分组归属。Teams agent、CleanerOne 的 `TCLoginItemHelper` 以及 Quick Look/Spotlight 扩展使用第三方内部的已签名名称。应解释这些名称的用途，而不是覆盖它们。
-
-## harbor-client
-
-`uu` 不负责把 Mac 设为 Harbor 设备；这在 Harbor 应用内完成（设置 › 一键配置本机）。`config/harbor-client/settings.json` 只让 harbor-client 桌面应用的模型键与本机 relay 保持一致。每次运行 `install.sh`（以及 `uu`）都会把这四个键合并到 `~/Library/Application Support/harbor-client/settings.json`：
-
-| 键 | 值 | 原因 |
-|---|---|---|
-| `modelBase` | `http://127.0.0.1:4142` | relay 的 `host` 和 `port`，与 Claude 的 `ANTHROPIC_BASE_URL` 相同 |
-| `model` | `claude-opus-5-5` | 含 "opus" 的名称路由到 `opusModel`；应用在这里不接受 `[1m]` |
-| `checkModel` | `gpt-6-astra` | relay 的 `gptModel`；应用要求核查模型属于另一个家族 |
-| `investigateModel` | `claude-opus-5-5[1m]` | 应用用它运行 Claude Code，因此与 Claude 的 `ANTHROPIC_MODEL` 一致 |
-
-`scripts/check.sh harbor` 会对照 relay 配置和 Claude settings 检查这些值。
-
-其他键保持应用写入的原样：`apiBase`（私有 harbor 服务器，在应用中设置）、`claudePath`、`theme`、`crewBudgetUsd`，以及新版应用增加的键。令牌和密钥保存在应用加密的 `secrets.bin` 中；安装器从不读取它。没有应用数据文件夹的 Mac 会跳过合并；不是 JSON 对象的 `settings.json` 保持不动；已一致的文件不会重写。写入时先在同一文件夹写临时文件，再 rename 覆盖旧文件。
-
-运行 `uu` 前先退出 harbor-client，或之后重启它。运行中的应用在重启前沿用旧的主机白名单；如果设置页仍显示旧值时点了保存，旧值会被写回。为其他模型地址保存的模型令牌不会发给 relay；地址改变后，请在应用设置中重新输入一次 relay 令牌。
 
 ## MCP 合并
 
