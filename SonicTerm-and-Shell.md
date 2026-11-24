@@ -81,7 +81,7 @@ Files under `config/zsh/` install into `~/.oh-my-zsh/custom/`. Oh-my-zsh loads t
 | `copilot.zsh` | allow-all Copilot alias, true-color wrapper, and cleanup |
 | `gg.zsh` | titled, allow-all Copilot launch |
 | `nv.zsh` | `nv`: open files in one Neovide window; see [Editors](Editors) |
-| `uu.zsh` | `uu`: fast-forward this checkout, push it to a fork mirror, then run `install.sh`, which also updates the CLIs and their plugins; `uu --all` also sets up Firefox |
+| `uu.zsh` | `uu`: fast-forward this checkout, push it to a fork mirror, then run `install.sh`, which also updates the CLIs and their plugins; `uu --firefox` also sets up Firefox |
 | `zz-rmux.zsh` | RMUX helpers and the shared safe-detach dispatcher; loads late |
 | `zz-tmux.zsh` | Native tmux session helpers and interactive `tr` dispatch |
 | `zzz-local-*.zsh` | Your own `local/zsh/*.zsh` files; load last. See [Customization](Customization) |
@@ -194,7 +194,7 @@ Outside both engines, `exit`, `logout`, and Ctrl+D keep normal shell behavior.
 
 The native path does not change `PATH` or replace the global `tmux` command. RMUX's private teammate shim remains separate. They set `DISABLE_AUTO_TITLE` while the CLI runs so oh-my-zsh does not replace the title.
 
-`claude` and `cc` default to native `claude-opus-5-5[1m]` with `--effort high`; the relay maps that to `claude-opus-5.5`. `gg` keeps its separate Astra/`high` defaults. Open a new shell after installation or follow the reload steps in [Claude Code](Claude-Code).
+`claude` and `cc` default to native `claude-opus-5-5[1m]` with `--effort xhigh`; the relay maps that to `claude-opus-5.5`. `gg` keeps its separate Astra/`xhigh` defaults. Open a new shell after installation or follow the reload steps in [Claude Code](Claude-Code).
 
 With native tmux 3.7 and `status-keys vi`, Esc changes prompt mode; `C-g` cancels. This does not fix RMUX's separate [prompt issue #60](https://github.com/MOSconfig/dot-config/issues/60). See the [native keymap](Tmux-Keymap).
 
